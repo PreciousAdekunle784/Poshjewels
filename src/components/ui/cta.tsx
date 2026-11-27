@@ -7,16 +7,6 @@ export function Arrow() {
   return <span className="arrow" aria-hidden />;
 }
 
-/** Primary shopping action: ticket-like, label left, arrow right, ink wipes across on hover. */
-export function Cta({ href, children, tone = "solid", className = "" }: Common & { href: string; tone?: "solid" | "outline" | "light" }) {
-  return (
-    <Link href={href} className={`btn btn-${tone} btn-cta ${className}`}>
-      <span>{children}</span>
-      <Arrow />
-    </Link>
-  );
-}
-
 /** Editorial primary: corner marks that draw into a closed hairline frame on hover. */
 export function FrameCta({ href, children, light = false, className = "" }: Common & { href: string; light?: boolean }) {
   return (

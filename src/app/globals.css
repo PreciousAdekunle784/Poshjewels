@@ -3,7 +3,7 @@
 /* ──────────────────────────────────────────────────────────────────────────
    POSH JEWEL DESIGN SYSTEM
    Type      Imbue (condensed didone, optical sizes) for display.
-             Hanken Grotesk for interface and reading.
+             Familjen Grotesk for interface and reading.
              Emphasis is weight contrast within Imbue, never a second serif.
    Motion    One verb: "unveil" — a clip-path lift, like opening a box lid.
              Silk easing for arrivals, swift easing for departures.
@@ -176,7 +176,7 @@
   }
 
   /* ── Buttons ────────────────────────────────────────────────────────────
-     All buttons share sentence-case Hanken at 14px/500 and a hairline frame.
+     All buttons share sentence-case Familjen at 14px/500 and a hairline frame.
      Hover is a "wipe": an ink layer travels across the button rather than a flat colour swap. */
   .btn {
     position: relative;
@@ -233,19 +233,6 @@
   .btn-outline:hover:not(:disabled),
   .btn-outline:focus-visible {
     color: var(--color-ivory);
-  }
-  .btn-light {
-    background: transparent;
-    color: var(--color-ivory);
-    border-color: color-mix(in srgb, var(--color-ivory) 60%, transparent);
-  }
-  .btn-light::before {
-    background: var(--color-ivory);
-  }
-  .btn-light:hover:not(:disabled),
-  .btn-light:focus-visible {
-    color: var(--color-espresso);
-    border-color: var(--color-ivory);
   }
   .btn:disabled {
     opacity: 0.45;

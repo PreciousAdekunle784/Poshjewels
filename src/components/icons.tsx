@@ -13,24 +13,6 @@ const base = (size = 20) => ({
   "aria-hidden": true,
 });
 
-export const SearchIcon = ({ size, ...p }: P) => (
-  <svg {...base(size)} {...p}>
-    <circle cx="10.5" cy="10.5" r="6.5" />
-    <path d="M15.5 15.5 20 20" />
-  </svg>
-);
-export const UserIcon = ({ size, ...p }: P) => (
-  <svg {...base(size)} {...p}>
-    <circle cx="12" cy="8.5" r="3.75" />
-    <path d="M4.75 20c.9-3.6 3.8-5.5 7.25-5.5s6.35 1.9 7.25 5.5" />
-  </svg>
-);
-export const BagIcon = ({ size, ...p }: P) => (
-  <svg {...base(size)} {...p}>
-    <path d="M5 8h14l-1 12H6L5 8Z" />
-    <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
-  </svg>
-);
 export const HeartIcon = ({ size, filled, ...p }: P & { filled?: boolean }) => (
   <svg {...base(size)} {...p} fill={filled ? "currentColor" : "none"}>
     <path d="M12 19.5s-7.25-4.3-7.25-9.6A4 4 0 0 1 12 7.6a4 4 0 0 1 7.25 2.3c0 5.3-7.25 9.6-7.25 9.6Z" />

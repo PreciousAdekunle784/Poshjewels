@@ -179,7 +179,7 @@ export function Header({ menu }: { menu: MenuData }) {
         <span className="masthead-rule absolute inset-x-0 bottom-0 h-px bg-line" aria-hidden />
       </header>
 
-      <ShopMenu open={panel === "shop"} menu={menu} onClose={close} />
+      <ShopMenu open={panel === "shop"} menu={menu} />
       <MobileMenu open={panel === "mobile"} menu={menu} onClose={close} wishlistCount={wishlist.ready ? wishlist.ids.length : 0} />
       <SearchPanel open={panel === "search"} onClose={close} />
     </>

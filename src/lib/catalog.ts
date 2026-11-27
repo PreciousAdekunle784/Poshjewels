@@ -137,14 +137,6 @@ export async function listProducts(q: ProductQuery = {}) {
   return { items, total: Number(count), page, perPage, pageCount: Math.max(1, Math.ceil(Number(count) / perPage)) };
 }
 
-export async function priceBounds() {
-  const [r] = await db
-    .select({ min: sql<number>`coalesce(min(${products.price}), 0)`, max: sql<number>`coalesce(max(${products.price}), 0)` })
-    .from(products)
-    .where(eq(products.isPublished, true));
-  return { min: Number(r.min), max: Number(r.max) };
-}
-
 export async function getProductBySlug(slug: string) {
   const row = await db
     .select({ p: products, category: categories })

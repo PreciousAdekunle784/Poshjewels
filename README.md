@@ -114,7 +114,7 @@ tests/               payment verification tests
 
 **Calls to action.** One family, with different jobs:
 - *Editorial primary* (`<FrameCta>`): at rest only four corner marks, like the mount around a photograph. On hover the hairlines draw out until the frame closes, and the arrow lengthens. Used in the hero, the featured edit and the brand story.
-- *Commerce* (`<Cta>`, Add to bag, checkout): solid ink, label left and a drawn hairline arrow right. On hover a bone layer sweeps across and the label turns to ink.
+- *Commerce* (`btn btn-solid`, used for Add to bag and checkout): solid ink, label left and a drawn hairline arrow right. On hover a bone layer sweeps across and the label turns to ink.
 - *Editorial link* (`<CtaLink>`): a short hairline under the words grows to full width while an arrow slides in.
 - *Add to bag* (product page): label and running total separated by a hairline, like a price tag.
 - *Product cards:* an add strip unveils from the base of the photograph on hover; touch screens get a small plus.

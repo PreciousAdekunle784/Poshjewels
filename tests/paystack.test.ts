@@ -10,12 +10,12 @@ process.env.PAYSTACK_SECRET_KEY = "sk_test_mock_for_unit_tests_only";
 process.env.DATABASE_URL = "file:./data/test-payments.db";
 
 async function main() {
-  const { execSync } = await import("node:child_process");
   const fs = await import("node:fs");
   fs.rmSync("./data/test-payments.db", { force: true });
-  execSync("npx drizzle-kit push --force", { env: { ...process.env }, stdio: "ignore" });
 
   const { db, schema } = await import("../src/db");
+  const { migrate } = await import("drizzle-orm/libsql/migrator");
+  await migrate(db, { migrationsFolder: "./drizzle" });
   const { createOrder, confirmPaystackPayment } = await import("../src/lib/orders");
   const { validWebhookSignature } = await import("../src/lib/paystack");
   const { DEFAULT_SETTINGS } = await import("../src/lib/settings");

@@ -51,7 +51,6 @@ They are **placeholders**. They show the design with realistic jewellery photogr
 | `r-red-stone.jpg` | https://images.unsplash.com/photo-1617117811969-97f441511dee |
 | `r-band-pair.jpg` | https://images.unsplash.com/photo-1622398925373-3f91b1e275f5 |
 | `r-two-tone-bands.jpg` | https://images.unsplash.com/photo-1627293509201-cd0c780043e6 |
-| `r-fine-rose.jpg` | https://images.unsplash.com/photo-1588909006332-2e30f95291bc |
 | `s-heritage-set.jpg` | https://images.unsplash.com/photo-1601121141461-9d6647bca1ed |
 | `s-bar-cuff-set.jpg` | https://images.unsplash.com/photo-1569397288884-4d43d6738fbd |
 | `s-ring-stud-set.jpg` | https://images.unsplash.com/photo-1631982690223-8aa4be0a2497 |

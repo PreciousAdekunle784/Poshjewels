@@ -13,7 +13,7 @@ import type { MenuData } from "./header";
  * follow whichever name is hovered or focused, and three pieces from that category sit beneath it
  * as a direct way in.
  */
-export function ShopMenu({ open, menu, onClose }: { open: boolean; menu: MenuData; onClose: () => void }) {
+export function ShopMenu({ open, menu }: { open: boolean; menu: MenuData }) {
   const [active, setActive] = useState(0);
   const links = useRef<(HTMLAnchorElement | null)[]>([]);
   const cat = menu.categories[active];
