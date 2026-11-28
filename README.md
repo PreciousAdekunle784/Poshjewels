@@ -43,7 +43,7 @@ src/lib/params.ts       sort/filter URL parameters
 src/content/site.ts     announcement, region, logo, homepage copy and imagery, footer settings
 src/components/
   layout/   announcement bar, header, mega-menu, mobile menu, bottom nav, bag drawer, toast, footer, newsletter form
-  home/     homepage sections (hero, three department campaigns, new arrivals, brand story, Instagram), category tabs, best-sellers rail
+  home/     homepage sections (hero with department index, jewellery/hair/watch chapters, new arrivals, brand story, Instagram), best-sellers rail
   product/  product card, grid, gallery, purchase panel
   catalog/  catalogue view, filter control, sort control, search box
   ui/       BrandImage, Logo, icons, section header, info page
@@ -52,6 +52,22 @@ src/app/(store)/   pages; src/app/api/newsletter/ the newsletter endpoint; sitem
 ```
 
 **Connecting Medusa (next phase):** add `src/lib/commerce/medusa.ts` implementing `CommerceProvider`, mapping Medusa products, options, variants (with their option values), prices and categories to the types in `types.ts`. Then select it with `COMMERCE_PROVIDER=medusa`. The bag in `components/state/store-state.tsx` moves to a server-side cart with the same hook API.
+
+## Homepage art direction
+
+One shopping journey in three numbered chapters, each with its own composition and ground, so no layout repeats:
+
+1. **Hero:** the offer ("Jewellery · Hair · Wristwatches"), the headline and the main action, all in the first screen.
+   - Phones: the headline and button sit on the photograph, with a row of department links beneath.
+   - Desktop: the photograph at the left; at the right, an ivory panel with an index of the three departments.
+2. **01 Jewellery** on white: a category grid with necklaces featured.
+3. **New arrivals** on ivory.
+4. **02 Hair** on charcoal: the categories as an editorial index beside a portrait.
+5. **Best sellers** on white.
+6. **03 Wristwatches** on obsidian: women's and men's shopping paths.
+7. **Brand story** on ivory, then the footer.
+
+The homepage rails show only photographed products. The Instagram gallery appears only once `site.instagram.handle` is set, and announcement messages state practical information only. Section copy lives in `site.departments` in `src/content/site.ts`.
 
 ## Design system
 

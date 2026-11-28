@@ -34,7 +34,7 @@ export const DEPARTMENTS: Department[] = [
     name: "Jewellery",
     tagline: "Fine detail, made to be layered",
     description: "Necklaces, earrings, rings and bracelets chosen to be layered, gifted and worn every day.",
-    image: stock("1633810542706-90e5ff7557be", "Model in black wearing a gold chain necklace and bracelet", 1600, 2000, "50% 35%"),
+    image: stock("1620656798579-1984d9e87df7", "Model in a black top touching a fine gold necklace", 1600, 2000, "60% 40%"),
     categories: [
       cat("jewellery", "necklaces", "Necklaces", "Chains, pendants and layering pieces.", stock("1601821765780-754fa98637c1", "Layered gold necklaces worn with a white shirt", 1000, 1250)),
       cat("jewellery", "earrings", "Earrings", "Hoops, studs and drops.", stock("1600721391776-b5cd0e0048f9", "Model fastening a hoop earring", 1000, 1250)),

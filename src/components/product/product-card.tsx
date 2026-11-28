@@ -104,12 +104,14 @@ export function ProductCard({ product, categoryName, sizes, priority }: { produc
             )}
             {/* Touch devices: a small, always-visible add button (or a link when options need the product page). */}
             {needsPage ? (
-              <Link href={href} className="absolute bottom-0 right-0 z-10 flex h-11 w-11 items-center justify-center bg-white/95 [@media(hover:hover)]:hidden" aria-label={`Choose options for ${product.title}`}>
-                <PlusIcon size={18} />
+              <Link href={href} className="absolute bottom-1.5 right-1.5 z-10 flex h-10 w-10 items-center justify-center [@media(hover:hover)]:hidden" aria-label={`Choose options for ${product.title}`}>
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90">
+                  <PlusIcon size={16} />
+                </span>
               </Link>
             ) : (
-              <button type="button" onClick={quickAdd} className={`absolute bottom-0 right-0 z-10 flex h-11 w-11 items-center justify-center transition-colors [@media(hover:hover)]:hidden ${added ? "bg-obsidian text-ivory" : "bg-white/95"}`} aria-label={added ? `${product.title} added to bag` : `Add ${product.title} to bag`}>
-                {added ? <CheckIcon size={18} /> : <PlusIcon size={18} />}
+              <button type="button" onClick={quickAdd} className="absolute bottom-1.5 right-1.5 z-10 flex h-10 w-10 items-center justify-center [@media(hover:hover)]:hidden" aria-label={added ? `${product.title} added to bag` : `Add ${product.title} to bag`}>
+                <span className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors ${added ? "bg-obsidian text-ivory" : "bg-white/90"}`}>{added ? <CheckIcon size={16} /> : <PlusIcon size={16} />}</span>
               </button>
             )}
           </>
@@ -134,13 +136,13 @@ export function ProductCard({ product, categoryName, sizes, priority }: { produc
       </div>
 
       <div className="mt-3 pr-1">
-        {categoryName && <p className="text-[12px] text-stone">{categoryName}</p>}
-        <h3 className="mt-0.5 text-[14.5px] leading-snug">
+        {categoryName && <p className="text-[11.5px] tracking-[0.02em] text-stone">{categoryName}</p>}
+        <h3 className="mt-1 text-[15px] leading-snug">
           <Link href={href} className="underline-offset-4 hover:underline">
             {product.title}
           </Link>
         </h3>
-        <p className="price mt-1 text-[14px] font-medium">
+        <p className="price mt-1.5 text-[14px] font-medium">
           {compareAt ? (
             <>
               <span className="sr-only">Sale price </span>

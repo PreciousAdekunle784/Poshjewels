@@ -1,46 +1,37 @@
 import { commerce } from "@/lib/commerce";
-import { stock } from "@/lib/temp-photo";
-import { BrandStory, Hero, HairCampaign, InstagramGallery, JewelleryCampaign, NewArrivals, WatchCampaign } from "@/components/home/sections";
-import { CategoryTabs } from "@/components/home/category-tabs";
+import type { Product } from "@/lib/commerce/types";
+import { BrandStory, HairCollection, Hero, InstagramGallery, JewelleryCollection, NewArrivals, WatchCollection } from "@/components/home/sections";
 import { ProductRail } from "@/components/home/product-rail";
 
+/** Homepage rails show only products that have photography; placeholders stay in the catalogue. */
+const photographed = (products: Product[]) => products.filter((p) => p.images[0]?.src);
+
 /**
- * Homepage. The announcement bar, header and footer (with the newsletter) come from the store layout.
- * Hero · shop by category · jewellery campaign · new arrivals · hair campaign · best sellers ·
- * wristwatches campaign · brand story · Instagram.
+ * Homepage: hero (offer + department index) → 01 jewellery → new arrivals → 02 hair → best sellers →
+ * 03 wristwatches → brand story → Instagram (only once the account is confirmed). The announcement
+ * bar, header and footer (with the newsletter) come from the store layout.
  */
 export default async function HomePage() {
   const [departments, newArrivals, bestSellers] = await Promise.all([
     commerce.listDepartments(),
-    commerce.listProducts({ tag: "new", sort: "newest", limit: 8 }),
-    commerce.listProducts({ tag: "bestseller", limit: 10 }),
+    commerce.listProducts({ tag: "new", sort: "newest" }),
+    commerce.listProducts({ tag: "bestseller" }),
   ]);
-  const categoryNames = Object.fromEntries(
-    bestSellers.map((p) => [p.id, departments.find((d) => d.handle === p.department)?.categories.find((c) => c.handle === p.category)?.name]),
-  );
-  const navDepartments = departments.map((d) => ({ ...d, categories: d.categories.map((c) => ({ handle: c.handle, name: c.name, image: c.image })) }));
+  const categoryName = (p: Product) => departments.find((d) => d.handle === p.department)?.categories.find((c) => c.handle === p.category)?.name;
+  const best = photographed(bestSellers).slice(0, 10);
   const dept = (handle: string) => departments.find((d) => d.handle === handle);
   const jewellery = dept("jewellery");
   const hair = dept("hair");
   const watches = dept("wristwatches");
 
-  // Hair textures lead to search, which matches products by their texture specification.
-  const textures = [
-    { label: "Body wave", q: "body wave", id: "1523264939339-c89f9dadde2e", pos: "50% 30%" },
-    { label: "Deep wave", q: "deep wave", id: "1611601322175-ef8ec8c85f01", pos: "50% 30%" },
-    { label: "Curly", q: "curly", id: "1519699047748-de8e457a634e", pos: "50% 30%" },
-    { label: "Straight", q: "straight", id: "1544005313-94ddf0286df2", pos: "50% 30%" },
-  ].map((t) => ({ label: t.label, href: `/search?q=${encodeURIComponent(t.q)}`, image: stock(t.id, `${t.label} hair`, 300, 300, t.pos) }));
-
   return (
     <>
-      <Hero />
-      <CategoryTabs departments={navDepartments} />
-      {jewellery && <JewelleryCampaign department={jewellery} detail={stock("1617038220319-276d3cfab638", "Close-up of twisted gold hoops on a stone", 800, 1000)} />}
-      <NewArrivals products={newArrivals} departments={departments} />
-      {hair && <HairCampaign department={hair} textures={textures} />}
-      <ProductRail id="best-sellers" eyebrow="Most loved" title="Best sellers" products={bestSellers} categoryNames={categoryNames} />
-      {watches && <WatchCampaign department={watches} />}
+      <Hero departments={departments} />
+      {jewellery && <JewelleryCollection department={jewellery} departments={departments} />}
+      <NewArrivals products={photographed(newArrivals).slice(0, 8)} departments={departments} />
+      {hair && <HairCollection department={hair} departments={departments} />}
+      <ProductRail id="best-sellers" eyebrow="Most loved" title="Best sellers" products={best} categoryNames={Object.fromEntries(best.map((p) => [p.id, categoryName(p)]))} />
+      {watches && <WatchCollection department={watches} departments={departments} />}
       <BrandStory />
       <InstagramGallery />
     </>

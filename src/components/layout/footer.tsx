@@ -8,13 +8,13 @@ import type { NavDepartment } from "./nav-types";
 const care: [string, string][] = [
   ["/contact", "Contact us"],
   ["/delivery", "Delivery"],
-  ["/returns", "Returns"],
+  ["/returns", "Returns & refunds"],
   ["/account", "Your account"],
   ["/wishlist", "Wishlist"],
 ];
 const legal: [string, string][] = [
-  ["/privacy", "Privacy"],
-  ["/terms", "Terms"],
+  ["/privacy", "Privacy policy"],
+  ["/terms", "Terms & conditions"],
 ];
 
 function Column({ title, links }: { title: string; links: [string, string][] }) {

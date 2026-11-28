@@ -6,7 +6,7 @@ import { site } from "@/content/site";
 
 /**
  * Compact dark bar. Messages (from content/site.ts) rotate one at a time with a cross-fade, pause
- * while hovered or focused, and stay on the first message for visitors who prefer reduced motion.
+ * while a mouse rests on the bar or it has keyboard focus (touch taps don't pause it), and stay on the first message for visitors who prefer reduced motion.
  * The region is shown as plain text: there is only one market until the backend supports more.
  */
 export function AnnouncementBar() {
@@ -24,7 +24,7 @@ export function AnnouncementBar() {
   if (!messages.length) return null;
   const { region } = site;
   return (
-    <div className="bg-obsidian text-ivory" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
+    <div className="bg-obsidian text-ivory" onPointerEnter={(e) => e.pointerType === "mouse" && setPaused(true)} onPointerLeave={(e) => e.pointerType === "mouse" && setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
       <div className="container-lux grid h-[34px] grid-cols-[1fr_auto_1fr] items-center text-[12px] tracking-[0.02em]">
         <span aria-hidden />
         <div className="relative h-[34px] w-[min(78vw,520px)] overflow-hidden" aria-live="off">

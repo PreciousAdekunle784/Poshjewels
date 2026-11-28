@@ -33,7 +33,7 @@ export const HeartIcon = ({ size, filled, ...p }: P & { filled?: boolean }) => (
 );
 export const MenuIcon = ({ size, ...p }: P) => (
   <svg {...base(size)} {...p}>
-    <path d="M3.5 8h17M3.5 16h11" />
+    <path d="M4 8.5h16M4 15.5h16" />
   </svg>
 );
 export const CloseIcon = ({ size, ...p }: P) => (

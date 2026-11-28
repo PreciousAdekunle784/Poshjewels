@@ -69,14 +69,18 @@ export function Header({ departments }: { departments: NavDepartment[] }) {
         <div className={`container-lux grid h-[60px] grid-cols-[1fr_auto_1fr] items-center transition-transform duration-500 ease-[var(--ease-lux)] lg:h-[76px] ${scrolled ? "lg:translate-y-2" : ""}`}>
           {/* Left: mobile menu button / desktop primary navigation */}
           <div className="flex items-center">
-            <button type="button" onClick={() => setMobileOpen(true)} className="-ml-2 flex h-11 w-11 items-center justify-center lg:hidden" aria-label="Open menu" aria-expanded={mobileOpen}>
-              <MenuIcon size={22} />
+            {/* Phones: two controls each side of the wordmark, matched in size and spacing. */}
+            <button type="button" onClick={() => setMobileOpen(true)} className="-ml-2.5 flex h-11 w-11 items-center justify-center lg:hidden" aria-label="Open menu" aria-expanded={mobileOpen}>
+              <MenuIcon size={20} />
             </button>
+            <Link href="/search" className="flex h-11 w-11 items-center justify-center lg:hidden" aria-label="Search">
+              <SearchIcon size={20} />
+            </Link>
             <nav aria-label="Main" className="hidden lg:block">
               <ul className="flex items-center gap-7">
                 <li>
-                  <Link href="/" className="nav-text link-line" aria-current={active("/") ? "page" : undefined} onMouseEnter={() => hover(null, 80)}>
-                    Home
+                  <Link href="/new-arrivals" className="nav-text link-line" aria-current={active("/new-arrivals") ? "page" : undefined} onMouseEnter={() => hover(null, 80)}>
+                    New arrivals
                   </Link>
                 </li>
                 {departments.map((d) => (
@@ -102,18 +106,13 @@ export function Header({ departments }: { departments: NavDepartment[] }) {
           </div>
 
           <Link href="/" className={`origin-center transition-transform duration-500 ease-[var(--ease-lux)] ${scrolled ? "lg:scale-[0.88]" : ""}`} aria-label="POSH JEWEL, home" onMouseEnter={() => hover(null, 80)}>
-            <Logo className="text-[18px] sm:text-[21px] lg:text-[25px]" />
+            <Logo className="text-[16px] min-[380px]:text-[18px] sm:text-[21px] lg:text-[25px]" />
           </Link>
 
           {/* Right: secondary links and controls */}
-          <div className="flex items-center justify-end gap-1 lg:gap-7">
+          <div className="flex items-center justify-end lg:gap-7">
             <nav aria-label="Secondary" className="hidden lg:block" onMouseEnter={() => hover(null, 80)}>
               <ul className="flex items-center gap-7">
-                <li>
-                  <Link href="/new-arrivals" className="nav-text link-line" aria-current={active("/new-arrivals") ? "page" : undefined}>
-                    New arrivals
-                  </Link>
-                </li>
                 <li>
                   <Link href="/about" className="nav-text link-line" aria-current={active("/about") ? "page" : undefined}>
                     About
@@ -123,17 +122,17 @@ export function Header({ departments }: { departments: NavDepartment[] }) {
             </nav>
             <div className="flex items-center lg:gap-1">
               <Link href="/search" className="hidden h-11 w-11 items-center justify-center lg:flex" aria-label="Search">
-                <SearchIcon />
+                <SearchIcon size={20} />
               </Link>
               <Link href="/account" className="hidden h-11 w-11 items-center justify-center lg:flex" aria-label="Account">
-                <UserIcon />
+                <UserIcon size={20} />
               </Link>
               <Link href="/wishlist" className="relative flex h-11 w-11 items-center justify-center" aria-label={`Wishlist${store.wishlist.length ? `, ${store.wishlist.length} saved` : ""}`}>
-                <HeartIcon />
-                {store.ready && store.wishlist.length > 0 && <span className="absolute right-2 top-2.5 h-1.5 w-1.5 rounded-full bg-gold" aria-hidden />}
+                <HeartIcon size={20} />
+                {store.ready && store.wishlist.length > 0 && <span className="absolute right-2.5 top-2.5 h-1.5 w-1.5 rounded-full bg-gold" aria-hidden />}
               </Link>
-              <button type="button" onClick={store.openBag} className="relative -mr-2 hidden h-11 w-11 items-center justify-center lg:flex" aria-label={`Bag, ${store.bagCount} ${store.bagCount === 1 ? "item" : "items"}`}>
-                <BagIcon />
+              <button type="button" onClick={store.openBag} className="relative -mr-2.5 flex h-11 w-11 items-center justify-center" aria-label={`Bag, ${store.bagCount} ${store.bagCount === 1 ? "item" : "items"}`}>
+                <BagIcon size={20} />
                 {store.ready && store.bagCount > 0 && (
                   <span key={bump} className={`price absolute right-0.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-obsidian px-1 text-[10px] font-medium text-ivory ${bump ? "pop" : ""}`}>
                     {store.bagCount}
