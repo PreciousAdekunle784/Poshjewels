@@ -1,0 +1,95 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { BrandImage } from "@/components/ui/brand-image";
+import { ArrowIcon, CloseIcon, PlusIcon } from "@/components/ui/icons";
+import type { NavDepartment } from "./nav-types";
+
+/**
+ * Mobile departments sheet. Departments are large serif rows; tapping one opens its categories
+ * as thumbnail rows, so the hierarchy reads at a glance. Closes with the X, the backdrop or Escape.
+ */
+export function MobileMenu({ open, onClose, departments }: { open: boolean; onClose: () => void; departments: NavDepartment[] }) {
+  const [expanded, setExpanded] = useState<string | null>(departments[0]?.handle ?? null);
+
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open, onClose]);
+
+  return (
+    <div className={`fixed inset-0 z-[60] lg:hidden ${open ? "" : "pointer-events-none"}`} aria-hidden={!open}>
+      <div className={`absolute inset-0 bg-obsidian/40 transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`} onClick={onClose} />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu"
+        inert={!open}
+        className={`absolute inset-y-0 left-0 flex w-[88%] max-w-[400px] flex-col bg-white transition-transform duration-500 ease-[var(--ease-lux)] ${open ? "translate-x-0" : "-translate-x-full"}`}
+      >
+        <div className="flex h-[60px] shrink-0 items-center justify-between border-b border-line px-4">
+          <span className="wordmark text-[17px]">Posh Jewel</span>
+          <button type="button" onClick={onClose} className="-mr-2 flex h-11 w-11 items-center justify-center" aria-label="Close menu">
+            <CloseIcon size={22} />
+          </button>
+        </div>
+        <nav aria-label="Mobile" className="flex-1 overflow-y-auto px-4 pb-[calc(24px+env(safe-area-inset-bottom))]">
+          <ul>
+            {departments.map((d) => {
+              const isOpen = expanded === d.handle;
+              return (
+                <li key={d.handle} className="border-b border-line">
+                  <button type="button" onClick={() => setExpanded(isOpen ? null : d.handle)} className="flex w-full items-center justify-between py-4 text-left" aria-expanded={isOpen}>
+                    <span className="display text-[30px]">{d.name}</span>
+                    <PlusIcon size={18} className={`transition-transform duration-300 ${isOpen ? "rotate-45" : ""}`} />
+                  </button>
+                  {isOpen && (
+                    <div className="fade-up pb-5">
+                      <ul className="grid gap-1">
+                        {d.categories.map((c) => (
+                          <li key={c.handle}>
+                            <Link href={`/shop/${d.handle}/${c.handle}`} onClick={onClose} className="flex items-center gap-3 py-1.5">
+                              <span className="relative h-14 w-11 shrink-0 overflow-hidden">
+                                <BrandImage asset={c.image} sizes="44px" compact className="[&_span]:hidden" />
+                              </span>
+                              <span className="text-[15px]">{c.name}</span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                      <Link href={`/shop/${d.handle}`} onClick={onClose} className="link-arrow mt-4">
+                        Shop all {d.name.toLowerCase()} <ArrowIcon size={15} />
+                      </Link>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          <ul className="mt-6 grid gap-1">
+            {[
+              ["/new-arrivals", "New Arrivals"],
+              ["/about", "About"],
+              ["/wishlist", "Wishlist"],
+              ["/account", "Account"],
+            ].map(([href, label]) => (
+              <li key={href}>
+                <Link href={href} onClick={onClose} className="nav-text block py-2.5">
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </div>
+  );
+}
