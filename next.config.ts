@@ -12,7 +12,8 @@ const imageHosts = (process.env.NEXT_PUBLIC_IMAGE_HOSTS ?? "")
 const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
-    remotePatterns: imageHosts.map((hostname) => ({ protocol: "https", hostname })),
+    // Temporary stock photography is resized by its own CDN through a custom loader (src/lib/temp-photo.ts).
+    remotePatterns: imageHosts.map((hostname) => ({ protocol: "https" as const, hostname })),
   },
 };
 

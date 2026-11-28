@@ -4,6 +4,7 @@ import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { BagDrawer } from "@/components/layout/bag-drawer";
+import { ToastHost } from "@/components/layout/toast";
 import { StoreStateProvider } from "@/components/state/store-state";
 import type { NavDepartment } from "@/components/layout/nav-types";
 
@@ -27,6 +28,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       <Footer departments={departments} />
       <BottomNav />
       <BagDrawer />
+      <ToastHost />
     </StoreStateProvider>
   );
 }

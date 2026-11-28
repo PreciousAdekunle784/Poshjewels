@@ -1,60 +1,75 @@
-# POSH JEWEL — storefront (phase 1)
+# POSH JEWEL — storefront
 
-The frontend foundation for POSH JEWEL: jewellery, hair and wristwatches, for the UK market (GBP).
+The storefront for POSH JEWEL: jewellery, hair and wristwatches, for the UK market (GBP).
 
-Built with Next.js 16 (App Router), TypeScript and Tailwind CSS 4. No database in this phase. Product data comes through a provider interface, so the Medusa backend (PostgreSQL, Stripe) can be connected in the next phase without changing pages or components.
+Built with Next.js 16 (App Router), TypeScript and Tailwind CSS 4. No database in this phase. Product data comes through a provider interface, so the Medusa backend (PostgreSQL, Stripe) can be connected in the next phase without changing pages or components. No animation library is used: motion is plain CSS.
 
 ```bash
 npm install
 cp .env.example .env
 npm run dev        # http://localhost:3000
 npm run build      # production build
+npm run typecheck
 ```
 
 ## What is real and what is not yet
 
-| Works now | Not built yet (next phase) |
+| Works now | Not connected yet |
 | --- | --- |
-| Homepage (13 sections), department and category pages with sorting, new arrivals, product pages with options, search, wishlist, bag (saved on the device), About, 404 | **Checkout and payments.** The checkout button is visibly disabled with an explanation. There is no fake payment flow. |
-| Desktop mega-menus, mobile departments menu, fixed mobile bottom navigation (Home, Search, Cart, Profile) | **Customer accounts.** The Profile page says accounts open with the store. |
-| Newsletter form with validation | **Newsletter storage.** The form only reports success when `NEWSLETTER_WEBHOOK_URL` is set. Otherwise it says sign-ups aren't connected yet. |
-| Development catalogue (24 sample products) | **Real products and photography.** See below. |
+| Homepage, department and category pages with filters (availability, price) and sorting, new arrivals, product pages with multi-option variants and quantity, search (also matches specifications such as "body wave"), wishlist, bag (saved on the device), About, Contact, Delivery, Returns, Privacy, Terms, 404, sitemap and robots | **Checkout and payments.** The checkout button is visibly disabled with an explanation. There is no fake payment flow. |
+| Desktop mega-menus, mobile departments menu, fixed mobile bottom navigation (Home, Search, Cart, Profile) with live cart count and active state | **Customer accounts.** The Profile page says accounts open with the store. |
+| Newsletter form with validation (footer) | **Newsletter storage.** It only reports success when `NEWSLETTER_WEBHOOK_URL` is set; otherwise it says sign-ups aren't connected yet. |
+| Development catalogue (26 sample products) | **Real products, prices and photography.** See below. |
+| Region shown as United Kingdom · £ GBP | **Other countries and currencies.** The region is shown as text, not a selector, until the backend supports more than one. |
+| | **Delivery and returns policies, contact details, social links, payment methods.** Pages say "to be confirmed"; the footer hides anything not configured in `src/content/site.ts`. |
 
-## Sample data and temporary images
+## Sample data and temporary photography
 
-- `src/lib/commerce/dev-data.ts` holds **development data, not real products**. Every product is flagged `isPlaceholder: true`, and its product page says it's a development sample. Names and prices are illustrative.
-- **No photography has been invented.** Every image slot is an `ImageAsset` with a **shot brief** and target pixel size. Until a real `src` is added, `BrandImage` renders a marked "Temporary image" placeholder that shows the brief. The placeholders double as a shot list for the photographer.
-- To use a real photograph, add `src` to the asset (a file in `/public` or a host listed in `NEXT_PUBLIC_IMAGE_HOSTS`). It is then served by `next/image`, optimised, lazy-loaded below the fold, and always cropped with `object-fit: cover`, never stretched.
-- The logo is currently the typographic wordmark `POSH JEWEL` (`.wordmark` in `globals.css`). Replace it when the official logo is supplied.
+- `src/lib/commerce/dev-data.ts` holds **development data, not real products**. Every product is flagged `isPlaceholder: true`. Its product page says it's a development sample, it is `noindex`, it's left out of the sitemap and it gets no product structured data. Names, prices, options, specifications and in-stock/sold-out states are illustrative. Stock quantities are never shown.
+- **Photography is temporary stock photography** from Unsplash, chosen to match each category. It doesn't show POSH JEWEL products, and a preview-store notice sits in the footer. Every image is listed in [`TEMP-PHOTOGRAPHY.md`](TEMP-PHOTOGRAPHY.md). Photos showing third-party brand names were rejected, so four watches still use marked placeholders that carry a shot brief.
+- To use brand photography, set `src` on the image asset (a file in `/public` or a host listed in `NEXT_PUBLIC_IMAGE_HOSTS`). `object-position` can be set per image with `position`. Images are always cropped with `object-fit: cover`, never stretched.
+- **Logo:** set `site.logo.src` (for example `/brand/logo.svg`) in `src/content/site.ts` to replace the typographic wordmark everywhere.
 
 ## Architecture
 
 ```
 src/lib/commerce/
-  types.ts         domain types (Product, Variant, Category, Department, Money in GBP) + CommerceProvider interface
-  index.ts         `commerce` — selects the provider from COMMERCE_PROVIDER
-  development.ts   provider serving the sample catalogue
-  dev-data.ts      the sample catalogue (departments, categories, products)
-src/content/site.ts   homepage copy and campaign image slots (separate from components)
+  types.ts         domain types (Product with options + variants + specs, Category, Department, Money in GBP) + CommerceProvider
+  index.ts         `commerce`: selects the provider from COMMERCE_PROVIDER
+  development.ts   provider serving the sample catalogue (filters: department, category, tag, query, in stock, price)
+  dev-data.ts      the sample catalogue
+src/lib/temp-photo.ts   temporary stock photos + their next/image loader (delete when replaced)
+src/lib/params.ts       sort/filter URL parameters
+src/content/site.ts     announcement, region, logo, homepage copy and imagery, footer settings
 src/components/
-  layout/          announcement bar, header, mega-menu, mobile menu, bottom nav, bag drawer, footer, newsletter form
-  home/            homepage sections, category tabs, best-sellers rail
-  product/         product card, grid, purchase panel
-  catalog/         shared catalogue view, sort control, search box
-  ui/              BrandImage, icons, section header
-  state/           bag + wishlist (client, localStorage)
-src/app/(store)/   pages; src/app/api/newsletter/ the newsletter endpoint
+  layout/   announcement bar, header, mega-menu, mobile menu, bottom nav, bag drawer, toast, footer, newsletter form
+  home/     homepage sections (hero, three department campaigns, new arrivals, brand story, Instagram), category tabs, best-sellers rail
+  product/  product card, grid, gallery, purchase panel
+  catalog/  catalogue view, filter control, sort control, search box
+  ui/       BrandImage, Logo, icons, section header, info page
+  state/    bag, wishlist and toasts (client, localStorage)
+src/app/(store)/   pages; src/app/api/newsletter/ the newsletter endpoint; sitemap.ts, robots.ts
 ```
 
-**Connecting Medusa (next phase):** add `src/lib/commerce/medusa.ts` implementing `CommerceProvider`, mapping Medusa products, variants, prices and categories to the types in `types.ts`. Then select it in `index.ts` with `COMMERCE_PROVIDER=medusa`. The bag in `components/state/store-state.tsx` moves to a server-side cart with the same hook API. Departments and categories are data, not code, so they stay configurable from the commerce admin.
+**Connecting Medusa (next phase):** add `src/lib/commerce/medusa.ts` implementing `CommerceProvider`, mapping Medusa products, options, variants (with their option values), prices and categories to the types in `types.ts`. Then select it with `COMMERCE_PROVIDER=medusa`. The bag in `components/state/store-state.tsx` moves to a server-side cart with the same hook API.
 
 ## Design system
 
-- **Colours:** obsidian `#090909`, charcoal `#171717`, champagne gold `#C6A45C`, warm ivory `#F5F1E8` and white, plus two derived tones: `stone` for secondary text and `line` for hairlines. Gold is used for rules, label fills and text on dark backgrounds only, never small text on light backgrounds, where its contrast is too low.
-- **Type:** Cormorant Garamond for editorial headlines and collection titles (sentence case, italic for emphasis: write `*word*` in `content/site.ts`). DM Sans for navigation, product names, prices (tabular figures), descriptions, buttons, forms and filters. The wordmark is Cormorant in spaced capitals.
-- **Layout:** product grids are 2 columns on phones, 3 on tablets and 4 on desktop, with 4:5 product images throughout. Mobile has a fixed bottom navigation that respects the device safe area; the page reserves matching space so it never covers content.
-- **Motion:** restrained: slow image zoom on hover, a wipe on button hover, gentle menu and drawer transitions. All of it is off when the visitor prefers reduced motion.
+- **Colours:** obsidian `#090909`, charcoal `#171717`, champagne gold `#C6A45C`, warm ivory `#F5F1E8` and white, plus `stone` for secondary text and `line` for hairlines. Gold is an accent only (rules, the sale label, small dots, text on dark). There are no gradients or glows.
+- **Type:** Cormorant Garamond at regular weight for headlines, in sentence case with italics used selectively (write `*word*` in content). Eyebrows are small serif italics. DM Sans carries navigation, product names, prices (tabular figures), buttons and forms. Capitals are kept for the wordmark and tiny badges.
+- **Layout:** product grids are 2 columns on phones, 3 on tablets and 4 on desktop, with 4:5 images. The header compacts on scroll using a sticky offset and a transform, so nothing below it moves. On phones the bag drawer stops above the bottom navigation, and the filter sheet covers it, so checkout and filter controls are never obstructed.
+- **Motion** (CSS only; all of it is off with reduced motion):
+  - The hero photograph settles in and the headline rises line by line.
+  - Sections rise and images open from an inset frame as they scroll into view. These are CSS scroll-driven animations: no scroll listeners, and nothing is hidden where they're unsupported.
+  - Cards swap to a second image on hover.
+  - Quick add confirms on the card with a toast, and the wishlist heart pops.
+  - Counters pulse on change.
+  - The mega-menu unfolds with staggered links; drawers and sheets slide.
 
-## Design reference
+## QA
 
-The brief's reference, kemzcuttings.com, was offline when this phase was built (its platform serves a "page not found" screen). The principles listed in the brief were followed: image-led cards, large campaign banners, organised collections, a two-column mobile grid, simple sort and filter, and easy access to bag and profile.
+Phase 2 was checked against the production build at 1440px desktop and on an emulated iPhone 13:
+- every route returns 200 (and unknown routes 404);
+- filters, sorting, mega-menus, quick add, option combinations and sold-out states, quantity, bag, wishlist and toasts behave as expected;
+- on phones, the bottom navigation never covers bag or filter controls;
+- reduced-motion rendering is correct, and there's no horizontal overflow and no console errors.

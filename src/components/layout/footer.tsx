@@ -1,59 +1,127 @@
 import Link from "next/link";
 import { site } from "@/content/site";
+import { Logo } from "@/components/ui/logo";
+import { InstagramIcon } from "@/components/ui/icons";
+import { NewsletterForm } from "./newsletter-form";
 import type { NavDepartment } from "./nav-types";
 
+const care: [string, string][] = [
+  ["/contact", "Contact us"],
+  ["/delivery", "Delivery"],
+  ["/returns", "Returns"],
+  ["/account", "Your account"],
+  ["/wishlist", "Wishlist"],
+];
+const legal: [string, string][] = [
+  ["/privacy", "Privacy"],
+  ["/terms", "Terms"],
+];
+
+function Column({ title, links }: { title: string; links: [string, string][] }) {
+  return (
+    <div>
+      <p className="eyebrow text-gold">{title}</p>
+      <ul className="mt-4 grid gap-2.5 text-[14px]">
+        {links.map(([href, label]) => (
+          <li key={href}>
+            <Link href={href} className="text-ivory/70 transition-colors hover:text-ivory">
+              {label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function Footer({ departments }: { departments: NavDepartment[] }) {
-  const { contact } = site.footer;
+  const { contact, social, payments } = site.footer;
+  const socials = [
+    { href: social.instagram, label: "Instagram" },
+    { href: social.tiktok, label: "TikTok" },
+    { href: social.facebook, label: "Facebook" },
+  ].filter((s) => s.href);
+  const shop: [string, string][] = [["/new-arrivals", "New arrivals"], ...departments.map((d): [string, string] => [`/shop/${d.handle}`, d.name]), ["/about", "About Posh Jewel"]];
+
   return (
     <footer className="bg-obsidian text-ivory">
-      <div className="container-lux grid gap-12 pb-12 pt-16 lg:grid-cols-12 lg:pt-20">
-        <div className="lg:col-span-4">
-          <p className="wordmark text-[24px]">Posh Jewel</p>
-          <span className="mt-5 block h-px w-12 bg-gold" aria-hidden />
-          <p className="mt-5 max-w-[34ch] text-[14px] leading-relaxed text-ivory/70">{site.footer.blurb}</p>
+      {/* Newsletter */}
+      <div className="border-b border-ivory/10">
+        <div className="container-lux grid items-end gap-8 py-14 lg:grid-cols-12 lg:py-20">
+          <div className="lg:col-span-6">
+            <h2 className="display t-section">{site.newsletter.headline}</h2>
+            <p className="mt-3 max-w-[42ch] text-ivory/65">{site.newsletter.copy}</p>
+          </div>
+          <div className="lg:col-span-5 lg:col-start-8">
+            <NewsletterForm tone="dark" />
+          </div>
         </div>
-        {departments.map((d) => (
-          <div key={d.handle} className="lg:col-span-2">
-            <p className="eyebrow text-gold">{d.name}</p>
-            <ul className="mt-4 grid gap-2.5 text-[14px]">
-              {d.categories.map((c) => (
-                <li key={c.handle}>
-                  <Link href={`/shop/${d.handle}/${c.handle}`} className="text-ivory/75 transition-colors hover:text-ivory">
-                    {c.name}
-                  </Link>
+      </div>
+
+      <div className="container-lux grid grid-cols-2 gap-x-6 gap-y-10 py-14 sm:grid-cols-3 lg:grid-cols-12 lg:py-16">
+        <div className="col-span-2 sm:col-span-3 lg:col-span-4">
+          <Logo className="text-[24px]" tone="light" />
+          <p className="mt-5 max-w-[34ch] text-[14px] leading-relaxed text-ivory/65">{site.footer.blurb}</p>
+          {(contact.email || contact.phone) && (
+            <ul className="mt-5 grid gap-1.5 text-[14px]">
+              {contact.email && (
+                <li>
+                  <a href={`mailto:${contact.email}`} className="text-ivory/80 underline-offset-4 hover:underline">
+                    {contact.email}
+                  </a>
+                </li>
+              )}
+              {contact.phone && (
+                <li>
+                  <a href={`tel:${contact.phone.replace(/\s+/g, "")}`} className="text-ivory/80 underline-offset-4 hover:underline">
+                    {contact.phone}
+                  </a>
+                </li>
+              )}
+            </ul>
+          )}
+          {socials.length > 0 && (
+            <ul className="mt-6 flex gap-5 text-[13.5px]">
+              {socials.map((s) => (
+                <li key={s.label}>
+                  <a href={s.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-ivory/75 hover:text-ivory">
+                    {s.label === "Instagram" && <InstagramIcon size={15} />}
+                    {s.label}
+                  </a>
                 </li>
               ))}
             </ul>
-          </div>
-        ))}
+          )}
+        </div>
+        <div className="lg:col-span-2 lg:col-start-6">
+          <Column title="Shop" links={shop} />
+        </div>
         <div className="lg:col-span-2">
-          <p className="eyebrow text-gold">Posh Jewel</p>
-          <ul className="mt-4 grid gap-2.5 text-[14px]">
-            {[
-              ["/new-arrivals", "New Arrivals"],
-              ["/about", "About"],
-              ["/account", "Account"],
-              ["/wishlist", "Wishlist"],
-            ].map(([href, label]) => (
-              <li key={href}>
-                <Link href={href} className="text-ivory/75 transition-colors hover:text-ivory">
-                  {label}
-                </Link>
-              </li>
-            ))}
-            {contact.email && (
-              <li>
-                <a href={`mailto:${contact.email}`} className="text-ivory/75 hover:text-ivory">
-                  {contact.email}
-                </a>
-              </li>
-            )}
-          </ul>
+          <Column title="Customer care" links={care} />
+        </div>
+        <div className="lg:col-span-2">
+          <Column title="Legal" links={legal} />
         </div>
       </div>
-      <div className="container-lux flex flex-col gap-2 border-t border-ivory/10 py-6 text-[12px] text-ivory/50 sm:flex-row sm:justify-between">
-        <p>© {new Date().getFullYear()} POSH JEWEL. All rights reserved.</p>
-        <p>United Kingdom · Prices in GBP (£)</p>
+
+      <div className="container-lux flex flex-col gap-3 border-t border-ivory/10 py-6 text-[12px] text-ivory/45 lg:flex-row lg:items-center lg:justify-between">
+        <p>© {new Date().getFullYear()} POSH JEWEL</p>
+        {/* Honest preview notice while the development catalogue is in use. */}
+        {process.env.COMMERCE_PROVIDER !== "medusa" && <p>Preview store: products, prices and photography are temporary samples, and checkout is not yet open.</p>}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {payments.length > 0 && (
+            <ul className="flex gap-2" aria-label="Accepted payment methods">
+              {payments.map((m) => (
+                <li key={m} className="border border-ivory/20 px-2 py-0.5 text-[11px] text-ivory/70">
+                  {m}
+                </li>
+              ))}
+            </ul>
+          )}
+          <p>
+            {site.region.country} · Prices in {site.region.currency} ({site.region.symbol})
+          </p>
+        </div>
       </div>
     </footer>
   );

@@ -12,7 +12,7 @@ export function ProductRail({ id, eyebrow, title, products, categoryNames }: { i
   if (!products.length) return null;
   return (
     <section className="py-14 lg:py-24" aria-labelledby={id}>
-      <div className="container-lux mb-8 flex items-end justify-between gap-6 lg:mb-11">
+      <div className="reveal container-lux mb-8 flex items-end justify-between gap-6 lg:mb-11">
         <div>
           <p className="eyebrow text-stone">{eyebrow}</p>
           <h2 id={id} className="display t-section mt-2">
@@ -20,10 +20,10 @@ export function ProductRail({ id, eyebrow, title, products, categoryNames }: { i
           </h2>
         </div>
         <div className="hidden gap-2 lg:flex">
-          <button type="button" onClick={() => scroll(-1)} className="flex h-11 w-11 items-center justify-center border border-line transition-colors hover:border-obsidian" aria-label="Previous">
+          <button type="button" onClick={() => scroll(-1)} className="flex h-11 w-11 items-center justify-center border border-line transition-colors hover:border-obsidian" aria-label={`Previous ${title.toLowerCase()}`}>
             <ArrowIcon size={17} className="rotate-180" />
           </button>
-          <button type="button" onClick={() => scroll(1)} className="flex h-11 w-11 items-center justify-center border border-line transition-colors hover:border-obsidian" aria-label="Next">
+          <button type="button" onClick={() => scroll(1)} className="flex h-11 w-11 items-center justify-center border border-line transition-colors hover:border-obsidian" aria-label={`More ${title.toLowerCase()}`}>
             <ArrowIcon size={17} />
           </button>
         </div>

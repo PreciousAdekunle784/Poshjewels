@@ -1,37 +1,190 @@
 import Link from "next/link";
-import type { Department, Product } from "@/lib/commerce/types";
+import type { Department, ImageAsset, Product } from "@/lib/commerce/types";
 import { site } from "@/content/site";
 import { BrandImage } from "@/components/ui/brand-image";
 import { ArrowIcon, InstagramIcon } from "@/components/ui/icons";
 import { Emphasis, SectionHeader } from "@/components/ui/section-header";
 import { ProductGrid } from "@/components/product/product-grid";
-import { ProductCard } from "@/components/product/product-card";
-import { NewsletterForm } from "@/components/layout/newsletter-form";
-import { formatMoney } from "@/lib/format";
 
-const categoryOf = (departments: Department[], p: Product) => departments.find((d) => d.handle === p.department)?.categories.find((c) => c.handle === p.category)?.name;
+const line = (i: number) => ({ "--i": i }) as React.CSSProperties;
 
-/** 1 — Editorial hero: full-bleed campaign on desktop, portrait image with text beneath on phones. */
+/**
+ * Hero. Two compositions:
+ * desktop: a split, words on white at the left and a large photograph bleeding to the right edge;
+ * phones: a full-bleed portrait photograph with the words beneath it, so nothing covers the subject.
+ */
 export function Hero() {
   const { hero } = site;
+  const words = (
+    <>
+      <p className="hero-line eyebrow text-stone" style={line(0)}>
+        {hero.eyebrow}
+      </p>
+      <h1 className="hero-line display t-hero mt-3" style={line(1)}>
+        <Emphasis text={hero.headline} />
+      </h1>
+      <p className="hero-line mt-6 max-w-[38ch] text-[16px] leading-relaxed text-charcoal/75" style={line(2)}>
+        {hero.copy}
+      </p>
+      <div className="hero-line" style={line(3)}>
+        <Link href={hero.cta.href} className="btn btn-dark mt-9">
+          {hero.cta.label}
+          <ArrowIcon size={16} />
+        </Link>
+      </div>
+    </>
+  );
   return (
-    <section aria-label="Introduction" className="relative">
-      <div className="relative aspect-[4/5] sm:aspect-[4/3] lg:hidden">
-        <BrandImage asset={hero.mobileImage} sizes="100vw" priority align="right" />
+    <section aria-label="Introduction">
+      {/* Phones and tablets */}
+      <div className="lg:hidden">
+        <div className="relative aspect-[4/5] overflow-hidden bg-ivory sm:aspect-[5/4]">
+          <BrandImage asset={hero.mobileImage} sizes="100vw" priority className="hero-media" />
+        </div>
+        <div className="container-lux pb-12 pt-8">{words}</div>
       </div>
-      <div className="relative hidden h-[min(86svh,880px)] min-h-[580px] lg:block">
-        <BrandImage asset={hero.image} sizes="100vw" priority align="right" />
+      {/* Desktop */}
+      <div className="hidden h-[min(calc(100svh-110px),820px)] min-h-[600px] grid-cols-12 lg:grid">
+        <div className="col-span-5 flex items-center">
+          <div className="w-full max-w-[560px] pl-[max(56px,calc((100vw-1440px)/2+56px))] pr-10">{words}</div>
+        </div>
+        <div className="relative col-span-7 overflow-hidden bg-ivory">
+          <BrandImage asset={hero.image} sizes="58vw" priority className="hero-media" />
+        </div>
       </div>
-      <div className="container-lux lg:absolute lg:inset-0 lg:flex lg:items-end">
-        <div className="max-w-[560px] py-9 lg:pb-20 lg:pt-0">
-          <p className="eyebrow text-stone">{hero.eyebrow}</p>
-          <h1 className="display t-hero mt-3">
-            <Emphasis text={hero.headline} />
-          </h1>
-          <p className="mt-5 max-w-[40ch] text-[16px] leading-relaxed text-charcoal/80">{hero.copy}</p>
-          <Link href={hero.cta.href} className="btn btn-dark mt-8">
-            {hero.cta.label}
-            <ArrowIcon size={16} />
+    </section>
+  );
+}
+
+function CampaignCopy({ eyebrow, title, copy, links, tone = "dark" }: { eyebrow: string; title: string; copy: string; links: { href: string; label: string }[]; tone?: "dark" | "light" }) {
+  const light = tone === "light";
+  return (
+    <div className="reveal">
+      <p className={`eyebrow ${light ? "text-gold" : "text-stone"}`}>{eyebrow}</p>
+      <h2 className="display t-section mt-2">
+        <Emphasis text={title} />
+      </h2>
+      <p className={`mt-5 max-w-[40ch] leading-relaxed ${light ? "text-ivory/70" : "text-stone"}`}>{copy}</p>
+      <ul className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
+        {links.map((l, i) => (
+          <li key={l.href}>
+            <Link href={l.href} className={i === 0 ? `btn ${light ? "btn-light" : "btn-dark"}` : "link-arrow"}>
+              {l.label}
+              <ArrowIcon size={15} />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/**
+ * Jewellery campaign: elegance, craftsmanship and detail. A tall portrait, then the words and a
+ * close-up of the work on white.
+ */
+export function JewelleryCampaign({ department, detail }: { department: Department; detail: ImageAsset }) {
+  return (
+    <section className="container-lux py-16 lg:py-28" aria-label={`${department.name} campaign`}>
+      <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-0">
+        <Link href={`/shop/${department.handle}`} className="group relative block aspect-[4/5] overflow-hidden bg-ivory lg:col-span-6" aria-label={`Shop ${department.name.toLowerCase()}`}>
+          <span className="zoom-frame reveal-media absolute inset-0">
+            <BrandImage asset={department.image} sizes="(min-width:1024px) 50vw, 100vw" />
+          </span>
+        </Link>
+        <div className="lg:col-span-5 lg:col-start-8">
+          <CampaignCopy
+            eyebrow={department.name}
+            title="Fine detail, made to be *layered.*"
+            copy={department.description}
+            links={[
+              { href: `/shop/${department.handle}`, label: `Shop ${department.name.toLowerCase()}` },
+              { href: `/shop/${department.handle}/necklaces`, label: "Necklaces" },
+            ]}
+          />
+          <div className="reveal mt-12 grid grid-cols-[1fr_1.1fr] items-end gap-5">
+            <div className="relative aspect-[4/5] overflow-hidden bg-ivory">
+              <BrandImage asset={detail} sizes="(min-width:1024px) 18vw, 45vw" />
+            </div>
+            <p className="pb-1 font-serif text-[19px] italic leading-snug text-stone">Every link, clasp and setting, seen up close.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Hair campaign: beauty, confidence and texture. A full-width charcoal band with a large portrait,
+ * and a row of textures that lead straight to the pieces.
+ */
+export function HairCampaign({ department, textures }: { department: Department; textures: { label: string; href: string; image: ImageAsset }[] }) {
+  return (
+    <section className="bg-charcoal text-ivory" aria-label={`${department.name} campaign`}>
+      <div className="container-lux grid gap-10 py-16 lg:grid-cols-12 lg:items-center lg:gap-0 lg:py-24">
+        <div className="lg:col-span-5 lg:row-start-1">
+          <CampaignCopy
+            tone="light"
+            eyebrow={department.name}
+            title="Texture, worn with *confidence.*"
+            copy={department.description}
+            links={[
+              { href: `/shop/${department.handle}`, label: `Shop ${department.name.toLowerCase()}` },
+              { href: `/shop/${department.handle}/wigs`, label: "Wigs" },
+            ]}
+          />
+          <ul className="reveal mt-12 grid grid-cols-4 gap-2.5" aria-label="Shop by texture">
+            {textures.map((t) => (
+              <li key={t.label}>
+                <Link href={t.href} className="group block">
+                  <span className="zoom-frame relative block aspect-square overflow-hidden rounded-full bg-obsidian">
+                    <BrandImage asset={t.image} sizes="96px" compact className="[&_span]:hidden" />
+                  </span>
+                  <span className="mt-2.5 block text-center text-[12.5px] text-ivory/75 transition-colors group-hover:text-ivory">{t.label}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <Link href={`/shop/${department.handle}`} className="group relative block aspect-[4/5] overflow-hidden bg-obsidian lg:col-span-6 lg:col-start-7 lg:row-start-1" aria-label={`Shop ${department.name.toLowerCase()}`}>
+          <span className="zoom-frame reveal-media absolute inset-0">
+            <BrandImage asset={department.image} sizes="(min-width:1024px) 50vw, 100vw" />
+          </span>
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Wristwatches campaign: timeless style. Obsidian, wide and still: a landscape photograph across
+ * most of the width, with the words set in the margin below a single gold rule.
+ */
+export function WatchCampaign({ department }: { department: Department }) {
+  const { promo } = site;
+  const [women, men] = department.categories;
+  return (
+    <section className="bg-obsidian text-ivory" aria-label={`${department.name} campaign`}>
+      <div className="container-lux py-16 lg:py-28">
+        <div className="grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-0">
+          <div className="lg:col-span-4">
+            <span className="mb-8 block h-px w-14 bg-gold" aria-hidden />
+            <CampaignCopy
+              tone="light"
+              eyebrow={promo.eyebrow}
+              title={promo.headline}
+              copy={promo.copy}
+              links={[
+                { href: promo.cta.href, label: promo.cta.label },
+                ...(women ? [{ href: `/shop/${department.handle}/${women.handle}`, label: "Women's" }] : []),
+                ...(men ? [{ href: `/shop/${department.handle}/${men.handle}`, label: "Men's" }] : []),
+              ]}
+            />
+          </div>
+          <Link href={promo.cta.href} className="group relative block aspect-[4/3] overflow-hidden bg-charcoal lg:col-span-7 lg:col-start-6 lg:aspect-[16/11]" aria-label={promo.cta.label}>
+            <span className="zoom-frame reveal-media absolute inset-0">
+              <BrandImage asset={promo.image} sizes="(min-width:1024px) 58vw, 100vw" />
+            </span>
           </Link>
         </div>
       </div>
@@ -39,131 +192,45 @@ export function Hero() {
   );
 }
 
-/** 2 — Department campaigns: an asymmetric trio, jewellery as the anchor. */
-export function DepartmentCampaigns({ departments }: { departments: Department[] }) {
-  const [anchor, ...rest] = departments;
-  if (!anchor) return null;
-  const Tile = ({ d, className, sizes }: { d: Department; className: string; sizes: string }) => (
-    <Link href={`/shop/${d.handle}`} className={`group relative block overflow-hidden ${className}`}>
-      <span className="zoom-frame absolute inset-0">
-        <BrandImage asset={d.image} sizes={sizes} align="right" />
-      </span>
-      <span className="absolute bottom-0 left-0 z-10 bg-white px-5 py-4 sm:px-6 sm:py-5">
-        <span className="block text-[11px] font-medium uppercase tracking-[0.14em] text-stone">{d.tagline}</span>
-        <span className="display mt-1 flex items-center gap-3 text-[30px] sm:text-[36px]">
-          {d.name}
-          <ArrowIcon size={18} className="transition-transform duration-500 group-hover:translate-x-1" />
-        </span>
-      </span>
-    </Link>
-  );
-  return (
-    <section className="container-lux py-14 lg:py-24" aria-labelledby="departments">
-      <SectionHeader id="departments" eyebrow="The departments" title="Three ways to finish the look" />
-      <div className="grid gap-3 lg:h-[780px] lg:grid-cols-12 lg:grid-rows-2 lg:gap-5">
-        <Tile d={anchor} className="aspect-[4/5] sm:aspect-[16/11] lg:col-span-7 lg:row-span-2 lg:aspect-auto" sizes="(min-width:1024px) 58vw, 100vw" />
-        {rest.map((d) => (
-          <Tile key={d.handle} d={d} className="aspect-[16/11] lg:col-span-5 lg:aspect-auto" sizes="(min-width:1024px) 40vw, 100vw" />
-        ))}
-      </div>
-    </section>
-  );
-}
-
-/** 4 — New arrivals: the reference's two-column grid on phones, four columns on desktop. */
+/** New arrivals: two columns on phones, three on tablets, four on desktop. */
 export function NewArrivals({ products, departments }: { products: Product[]; departments: Department[] }) {
   if (!products.length) return null;
   return (
-    <section className="container-lux py-14 lg:py-24" aria-labelledby="new-arrivals">
-      <SectionHeader id="new-arrivals" eyebrow="Just in" title="New arrivals" href="/new-arrivals" />
-      <div className="max-md:[&_li:nth-child(n+7)]:hidden">
+    <section className="container-lux py-16 lg:py-24" aria-labelledby="new-arrivals">
+      <div className="reveal">
+        <SectionHeader id="new-arrivals" eyebrow="Just in" title="New arrivals" href="/new-arrivals" />
+      </div>
+      <div className="max-md:[&_li:nth-child(n+7)]:hidden md:max-xl:[&_li:nth-child(n+7)]:hidden">
         <ProductGrid products={products} departments={departments} />
       </div>
     </section>
   );
 }
 
-/** 5 — Featured: one hero product presented editorially beside a 2 × 2 of further picks. */
-export function FeaturedProducts({ products, departments }: { products: Product[]; departments: Department[] }) {
-  const [lead, ...others] = products;
-  if (!lead) return null;
-  const leadImage = lead.images[1] ?? lead.images[0];
-  return (
-    <section className="bg-ivory" aria-labelledby="featured">
-      <div className="container-lux py-14 lg:py-24">
-        <SectionHeader id="featured" eyebrow="Selected for you" title="Featured pieces" />
-        <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
-          <Link href={`/products/${lead.handle}`} className="group block lg:col-span-6">
-            <span className="zoom-frame relative block aspect-[4/5] overflow-hidden">
-              <BrandImage asset={leadImage} sizes="(min-width:1024px) 48vw, 100vw" align="right" />
-            </span>
-            <span className="mt-4 flex items-baseline justify-between gap-4">
-              <span>
-                <span className="block text-[11px] font-medium uppercase tracking-[0.12em] text-stone">{categoryOf(departments, lead)}</span>
-                <span className="display mt-1 block text-[28px]">{lead.title}</span>
-              </span>
-              <span className="price text-[15px]">{formatMoney(Math.min(...lead.variants.map((v) => v.price.amount)))}</span>
-            </span>
-          </Link>
-          <ul className="grid grid-cols-2 gap-x-3 gap-y-9 md:gap-x-5 lg:col-span-6">
-            {others.slice(0, 4).map((p) => (
-              <li key={p.id}>
-                <ProductCard product={p} categoryName={categoryOf(departments, p)} sizes="(min-width:1024px) 23vw, 48vw" />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/** 6 — Brand story on obsidian, the one dark editorial moment before the product rails resume. */
+/** Brand story on ivory. Says only what the brand does: no invented history or claims. */
 export function BrandStory() {
   const { story } = site;
   return (
-    <section className="bg-obsidian text-ivory" aria-labelledby="story">
+    <section className="bg-ivory" aria-labelledby="story">
       <div className="container-lux grid items-center gap-10 py-16 lg:grid-cols-12 lg:gap-8 lg:py-28">
-        <div className="relative aspect-[4/5] overflow-hidden lg:col-span-5">
-          <BrandImage asset={story.image} sizes="(min-width:1024px) 40vw, 100vw" />
+        <div className="relative grid grid-cols-[1fr_0.62fr] items-end gap-3 lg:col-span-6 lg:gap-4">
+          <div className="reveal-media relative aspect-[4/5] overflow-hidden bg-sand">
+            <BrandImage asset={story.image} sizes="(min-width:1024px) 32vw, 60vw" />
+          </div>
+          <div className="reveal-media relative mb-[18%] aspect-[3/4] overflow-hidden bg-sand">
+            <BrandImage asset={story.detail} sizes="(min-width:1024px) 18vw, 36vw" />
+          </div>
         </div>
-        <div className="lg:col-span-5 lg:col-start-7">
-          <p className="eyebrow text-gold">{story.eyebrow}</p>
-          <h2 id="story" className="display t-section mt-3">
+        <div className="reveal lg:col-span-5 lg:col-start-8">
+          <p className="eyebrow text-stone">{story.eyebrow}</p>
+          <h2 id="story" className="display t-section mt-2">
             <Emphasis text={story.headline} />
           </h2>
           <span className="mt-7 block h-px w-14 bg-gold" aria-hidden />
-          <p className="mt-7 max-w-[46ch] leading-relaxed text-ivory/75">{story.body}</p>
-          <Link href={story.cta.href} className="btn btn-light mt-9">
+          <p className="mt-7 max-w-[44ch] leading-relaxed text-stone">{story.body}</p>
+          <Link href={story.cta.href} className="link-arrow mt-9">
             {story.cta.label}
-          </Link>
-        </div>
-        <div className="relative hidden aspect-[4/5] self-end overflow-hidden lg:col-span-2 lg:col-start-11 lg:block lg:translate-y-10">
-          <BrandImage asset={story.detail} sizes="16vw" compact />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/** 8 — Promotional campaign: a large banner, as in the reference, with one clear action. */
-export function PromoCampaign() {
-  const { promo } = site;
-  return (
-    <section aria-labelledby="promo" className="relative overflow-hidden bg-obsidian text-ivory">
-      <div className="relative aspect-[4/5] sm:aspect-[16/9] lg:aspect-auto lg:h-[620px]">
-        <BrandImage asset={promo.image} sizes="100vw" align="right" />
-      </div>
-      <div className="container-lux absolute inset-0 flex items-end">
-        <div className="max-w-[520px] pb-10 lg:pb-16">
-          <p className="eyebrow text-gold">{promo.eyebrow}</p>
-          <h2 id="promo" className="display t-section mt-3">
-            <Emphasis text={promo.headline} />
-          </h2>
-          <p className="mt-4 max-w-[38ch] text-ivory/75">{promo.copy}</p>
-          <Link href={promo.cta.href} className="btn btn-light mt-7">
-            {promo.cta.label}
-            <ArrowIcon size={16} />
+            <ArrowIcon size={15} />
           </Link>
         </div>
       </div>
@@ -171,35 +238,43 @@ export function PromoCampaign() {
   );
 }
 
-/** 9 — Instagram gallery. Static tiles until the account and feed are connected. */
+/**
+ * Instagram: an editorial, asymmetric gallery rather than a uniform widget grid. Static images
+ * until the account is confirmed; then the tiles link to the profile.
+ */
 export function InstagramGallery() {
   const { instagram } = site;
   const handle = instagram.handle;
+  // Desktop layout: two tall tiles and four squares across a 4-column grid.
+  const layout = ["lg:row-span-2", "", "", "lg:row-span-2", "", ""];
   const Tile = ({ i }: { i: number }) => (
-    <span className="zoom-frame relative block aspect-square overflow-hidden">
-      <BrandImage asset={instagram.tiles[i]} sizes="(min-width:1024px) 16vw, 33vw" compact />
+    <span className="zoom-frame relative block h-full min-h-0 overflow-hidden bg-ivory">
+      <BrandImage asset={instagram.tiles[i]} sizes="(min-width:1024px) 25vw, 50vw" compact />
+      {handle && <span className="absolute inset-0 bg-obsidian/0 transition-colors duration-500 group-hover:bg-obsidian/15" aria-hidden />}
     </span>
   );
   return (
-    <section className="container-lux py-14 lg:py-24" aria-labelledby="instagram">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <section className="container-lux py-16 lg:py-24" aria-labelledby="instagram">
+      <div className="reveal mb-8 flex flex-wrap items-end justify-between gap-4 lg:mb-11">
         <div>
-          <p className="eyebrow text-stone">Instagram</p>
+          <p className="eyebrow text-stone">On Instagram</p>
           <h2 id="instagram" className="display t-section mt-2">
-            Worn by you
+            Worn <em>beautifully</em>
           </h2>
         </div>
-        {handle && (
+        {handle ? (
           <a href={`https://instagram.com/${handle}`} target="_blank" rel="noopener noreferrer" className="link-arrow mb-1.5">
             <InstagramIcon size={16} /> @{handle}
           </a>
+        ) : (
+          <p className="mb-1.5 text-[13px] text-stone">Our Instagram is coming soon.</p>
         )}
       </div>
-      <ul className="grid grid-cols-3 gap-1.5 lg:grid-cols-6 lg:gap-3">
+      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:h-[640px] lg:grid-cols-4 lg:grid-rows-2 lg:gap-3">
         {instagram.tiles.map((_, i) => (
-          <li key={i} className="group">
+          <li key={i} className={`group aspect-square lg:aspect-auto ${layout[i] ?? ""} ${i > 3 ? "max-sm:hidden" : ""}`}>
             {handle ? (
-              <a href={`https://instagram.com/${handle}`} target="_blank" rel="noopener noreferrer" aria-label={`Instagram post ${i + 1}`}>
+              <a href={`https://instagram.com/${handle}`} target="_blank" rel="noopener noreferrer" aria-label={`Instagram post ${i + 1}`} className="block h-full">
                 <Tile i={i} />
               </a>
             ) : (
@@ -208,23 +283,6 @@ export function InstagramGallery() {
           </li>
         ))}
       </ul>
-    </section>
-  );
-}
-
-/** 10 — Newsletter on warm ivory. */
-export function NewsletterBand() {
-  return (
-    <section className="bg-ivory" aria-labelledby="newsletter">
-      <div className="container-lux grid items-end gap-8 py-16 lg:grid-cols-2 lg:gap-20 lg:py-24">
-        <div>
-          <h2 id="newsletter" className="display t-section">
-            {site.newsletter.headline}
-          </h2>
-          <p className="mt-3 max-w-[40ch] text-stone">{site.newsletter.copy}</p>
-        </div>
-        <NewsletterForm tone="light" />
-      </div>
     </section>
   );
 }

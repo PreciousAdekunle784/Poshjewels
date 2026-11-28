@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useStore } from "@/components/state/store-state";
+import { BrandImage } from "@/components/ui/brand-image";
 import { MinusIcon, PlusIcon } from "@/components/ui/icons";
 import { formatMoney } from "@/lib/format";
 
@@ -23,19 +24,26 @@ export function BagView() {
       <ul className="divide-y divide-line border-y border-line lg:col-span-8">
         {store.bag.map((l) => (
           <li key={l.variantId} className="flex flex-wrap items-center justify-between gap-4 py-6">
-            <div>
-              <Link href={`/products/${l.handle}`} className="text-[15.5px] font-medium hover:underline">
+            <div className="flex items-center gap-4">
+              <Link href={`/products/${l.handle}`} className="relative block aspect-[4/5] w-[72px] shrink-0 overflow-hidden bg-ivory" tabIndex={-1} aria-hidden>
+                {l.image && <BrandImage asset={l.image} sizes="72px" compact className="[&_span]:hidden" />}
+              </Link>
+              <div>
+              <Link href={`/products/${l.handle}`} className="text-[15.5px] underline-offset-4 hover:underline">
                 {l.title}
               </Link>
               {l.variantTitle && <p className="text-[13px] text-stone">{l.variantTitle}</p>}
               <p className="price text-[13px] text-stone">{formatMoney(l.price)} each</p>
+              </div>
             </div>
             <div className="flex items-center gap-6">
               <div className="inline-flex h-10 items-center border border-line">
                 <button type="button" onClick={() => store.setQuantity(l.variantId, l.quantity - 1)} className="flex h-10 w-10 items-center justify-center" aria-label={`Decrease ${l.title}`}>
                   <MinusIcon size={14} />
                 </button>
-                <span className="price w-8 text-center text-[14px]">{l.quantity}</span>
+                <span key={l.quantity} className="price pop inline-block w-8 text-center text-[14px]">
+                  {l.quantity}
+                </span>
                 <button type="button" onClick={() => store.setQuantity(l.variantId, l.quantity + 1)} className="flex h-10 w-10 items-center justify-center" aria-label={`Increase ${l.title}`}>
                   <PlusIcon size={14} />
                 </button>
@@ -49,7 +57,7 @@ export function BagView() {
         ))}
       </ul>
       <aside className="h-fit bg-ivory p-6 lg:col-span-4">
-        <p className="eyebrow">Summary</p>
+        <p className="display text-[26px]">Summary</p>
         <div className="mt-5 flex items-baseline justify-between">
           <span>Subtotal</span>
           <span className="price text-[18px]">{formatMoney(store.subtotal)}</span>

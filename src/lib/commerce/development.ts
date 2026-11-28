@@ -8,11 +8,14 @@ function matches(p: Product, q: ProductQuery) {
   if (q.category && p.category !== q.category) return false;
   if (q.tag && !p.tags.includes(q.tag)) return false;
   if (q.excludeHandle && p.handle === q.excludeHandle) return false;
+  if (q.inStock && !p.variants.some((v) => v.inStock)) return false;
+  if (q.minPrice !== undefined && minPrice(p) < q.minPrice) return false;
+  if (q.maxPrice !== undefined && minPrice(p) > q.maxPrice) return false;
   if (q.query) {
     const term = q.query.trim().toLowerCase();
     const dept = DEPARTMENTS.find((d) => d.handle === p.department);
     const cat = dept?.categories.find((c) => c.handle === p.category);
-    const haystack = [p.title, p.description, dept?.name, cat?.name].join(" ").toLowerCase();
+    const haystack = [p.title, p.description, dept?.name, cat?.name, ...p.specs.map((x) => x.value)].join(" ").toLowerCase();
     if (!term.split(/\s+/).every((word) => haystack.includes(word))) return false;
   }
   return true;

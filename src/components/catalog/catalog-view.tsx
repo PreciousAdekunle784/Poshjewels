@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import type { Department, Product } from "@/lib/commerce/types";
 import { ProductGrid } from "@/components/product/product-grid";
 import { SortSelect } from "./sort-select";
+import { FilterControl } from "./filter-control";
 
 type Crumb = { href: string; label: string };
 type Chip = { href: string; label: string; active: boolean };
@@ -15,7 +16,8 @@ export function CatalogView({
   chips,
   products,
   departments,
-  sortQuery,
+  query = "",
+  filtered = false,
 }: {
   crumbs: Crumb[];
   title: string;
@@ -23,7 +25,10 @@ export function CatalogView({
   chips?: Chip[];
   products: Product[];
   departments: Department[];
-  sortQuery?: string;
+  /** Current sort/filter query string ("?sort=…"), carried across category chips. */
+  query?: string;
+  /** True when availability or price filters are applied (changes the empty state). */
+  filtered?: boolean;
 }) {
   return (
     <div className="container-lux pb-20 pt-6 lg:pt-10">
@@ -53,9 +58,9 @@ export function CatalogView({
             {chips.map((c) => (
               <li key={c.href} className="shrink-0">
                 <Link
-                  href={c.href + (sortQuery ? `?sort=${sortQuery}` : "")}
+                  href={c.href + query}
                   aria-current={c.active ? "page" : undefined}
-                  className={`block border px-3.5 py-1.5 text-[13px] transition-colors ${c.active ? "border-obsidian bg-obsidian text-ivory" : "border-line hover:border-obsidian"}`}
+                  className={`block rounded-full border px-4 py-1.5 text-[13px] transition-colors ${c.active ? "border-obsidian bg-obsidian text-ivory" : "border-line hover:border-obsidian"}`}
                 >
                   {c.label}
                 </Link>
@@ -63,26 +68,54 @@ export function CatalogView({
             ))}
           </ul>
         ) : (
-          <span className="py-3 text-[13px] text-stone">{products.length} pieces</span>
+          <span className="py-3 text-[13px] text-stone">
+            {products.length} {products.length === 1 ? "piece" : "pieces"}
+          </span>
         )}
-        <div className="flex shrink-0 items-center gap-5">
-          {chips && <span className="hidden text-[13px] text-stone sm:inline">{products.length} pieces</span>}
+        <div className="flex shrink-0 items-center gap-4 sm:gap-6">
+          {chips && (
+            <span className="hidden text-[13px] text-stone xl:inline">
+              {products.length} {products.length === 1 ? "piece" : "pieces"}
+            </span>
+          )}
           <Suspense fallback={null}>
-            <SortSelect />
+            <FilterControl resultCount={products.length} />
           </Suspense>
+          <span className="hidden sm:inline">
+            <Suspense fallback={null}>
+              <SortSelect />
+            </Suspense>
+          </span>
         </div>
       </div>
 
-      <div className="mt-8 lg:mt-10">
+      <div className="mt-3 flex items-center justify-between sm:hidden">
+        <span className="text-[13px] text-stone">
+          {products.length} {products.length === 1 ? "piece" : "pieces"}
+        </span>
+        <Suspense fallback={null}>
+          <SortSelect />
+        </Suspense>
+      </div>
+      <div className="mt-6 lg:mt-10">
         {products.length ? (
           <ProductGrid products={products} departments={departments} priorityCount={4} />
         ) : (
           <div className="py-20 text-center">
-            <p className="display text-[30px]">Pieces are on their way.</p>
-            <p className="mt-2 text-stone">This category is being stocked. Explore the rest of the collection in the meantime.</p>
-            <Link href="/new-arrivals" className="btn btn-outline mt-7">
-              See new arrivals
-            </Link>
+            {filtered ? (
+              <>
+                <p className="display text-[30px]">Nothing matches these filters.</p>
+                <p className="mt-2 text-stone">Try a different price, or include pieces that are sold out.</p>
+              </>
+            ) : (
+              <>
+                <p className="display text-[30px]">Pieces are on their way.</p>
+                <p className="mt-2 text-stone">This category is being stocked. Explore the rest of the collection in the meantime.</p>
+                <Link href="/new-arrivals" className="btn btn-outline mt-7">
+                  See new arrivals
+                </Link>
+              </>
+            )}
           </div>
         )}
       </div>

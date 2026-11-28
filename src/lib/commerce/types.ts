@@ -19,14 +19,24 @@ export type ImageAsset = {
   width: number;
   height: number;
   tone?: Tone;
+  /** CSS object-position for the crop, e.g. "70% 40%", so the subject survives each frame's aspect ratio. */
+  position?: string;
+  /** True for temporary stock photography standing in until brand photography is supplied. */
+  temporary?: boolean;
 };
 
 /** Money in major units (pounds), e.g. 145 → £145. Providers convert from their own format. */
 export type Money = { amount: number; currency: "GBP" };
 
+/** A choice the shopper makes, e.g. { name: "Length", values: ["18 inch", "22 inch"] }. */
+export type ProductOption = { name: string; values: string[] };
+
 export type Variant = {
   id: string;
+  /** Option values joined for display, e.g. "22 inch / 180%". */
   title: string;
+  /** The value chosen for each of the product's options, keyed by option name. */
+  options: Record<string, string>;
   sku?: string;
   price: Money;
   /** Original price when the variant is genuinely reduced. */
@@ -45,7 +55,11 @@ export type Product = {
   department: string;
   category: string;
   images: ImageAsset[];
+  /** Options in display order; empty for single-variant products. */
+  options: ProductOption[];
   variants: Variant[];
+  /** Specification rows for the product page (department-specific: lace and density for hair, movement and case for watches). */
+  specs: { label: string; value: string }[];
   /** Small gold label on cards, e.g. "New" or "Sale". */
   badge?: string;
   tags: ProductTag[];
@@ -90,6 +104,11 @@ export type ProductQuery = {
   sort?: SortKey;
   limit?: number;
   excludeHandle?: string;
+  /** Only products with at least one variant in stock. */
+  inStock?: boolean;
+  /** Price bounds in pounds, inclusive, compared against the product's lowest price. */
+  minPrice?: number;
+  maxPrice?: number;
 };
 
 /** What any commerce backend must provide to power the storefront. */

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { commerce } from "@/lib/commerce";
-import { BrandImage } from "@/components/ui/brand-image";
+import { ProductGallery } from "@/components/product/product-gallery";
 import { PurchasePanel } from "@/components/product/purchase-panel";
 import { ProductGrid } from "@/components/product/product-grid";
 import { SectionHeader } from "@/components/ui/section-header";
@@ -11,7 +11,16 @@ type Props = { params: Promise<{ handle: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await commerce.getProduct((await params).handle);
-  return p ? { title: p.title, description: p.description } : {};
+  if (!p) return {};
+  const image = p.images.find((i) => i.src);
+  return {
+    title: p.title,
+    description: p.description,
+    alternates: { canonical: `/products/${p.handle}` },
+    // Development samples are kept out of search results.
+    robots: p.isPlaceholder ? { index: false } : undefined,
+    openGraph: image?.src ? { images: [{ url: image.src, alt: image.alt }] } : undefined,
+  };
 }
 
 export default async function ProductPage({ params }: Props) {
@@ -24,8 +33,27 @@ export default async function ProductPage({ params }: Props) {
   const dept = departments.find((d) => d.handle === product.department);
   const cat = dept?.categories.find((c) => c.handle === product.category);
 
+  // Structured data only for real catalogue products, never for development samples.
+  const jsonLd = product.isPlaceholder
+    ? null
+    : {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        name: product.title,
+        description: product.description,
+        image: product.images.filter((i) => i.src).map((i) => i.src),
+        offers: product.variants.map((v) => ({
+          "@type": "Offer",
+          sku: v.sku,
+          price: v.price.amount,
+          priceCurrency: v.price.currency,
+          availability: v.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+        })),
+      };
+
   return (
     <div className="pb-16">
+      {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />}
       <div className="container-lux pt-5 lg:pt-8">
         <nav aria-label="Breadcrumb" className="text-[12.5px] text-stone">
           <ol className="flex flex-wrap items-center gap-2">
@@ -54,48 +82,58 @@ export default async function ProductPage({ params }: Props) {
         </nav>
       </div>
 
-      <div className="container-lux mt-5 grid gap-8 lg:mt-8 lg:grid-cols-12 lg:gap-12">
-        {/* Gallery: swipe on phones, stacked on desktop */}
+      <div className="container-lux mt-5 grid gap-8 lg:mt-8 lg:grid-cols-12 lg:gap-14">
         <div className="-mx-4 md:-mx-8 lg:col-span-7 lg:mx-0">
-          <ul className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto lg:grid lg:grid-cols-1 lg:gap-4 lg:overflow-visible">
-            {product.images.map((img, i) => (
-              <li key={i} className="relative aspect-[4/5] w-full shrink-0 snap-center bg-ivory">
-                <BrandImage asset={img} sizes="(min-width:1024px) 55vw, 100vw" priority={i === 0} />
-              </li>
-            ))}
-          </ul>
-          {product.images.length > 1 && <p className="mt-2 px-4 text-[12px] text-stone md:px-8 lg:hidden">Swipe for {product.images.length} images</p>}
+          <ProductGallery images={product.images} title={product.title} />
         </div>
 
         <div className="lg:col-span-5">
-          <div className="lg:sticky lg:top-[108px]">
+          <div className="lg:sticky lg:top-[96px]">
             {cat && <p className="eyebrow text-stone">{cat.name}</p>}
-            <h1 className="display t-title mt-2">{product.title}</h1>
-            {product.isPlaceholder && (
-              <p className="mt-4 border-l-2 border-gold pl-3 text-[12.5px] leading-relaxed text-stone">Development sample: name, price and image are placeholders, not a real POSH JEWEL product.</p>
-            )}
+            <h1 className="display t-title mt-1">{product.title}</h1>
             <PurchasePanel product={product} />
-            <div className="mt-10 border-t border-line">
-              <details open className="group border-b border-line">
-                <summary className="flex cursor-pointer list-none items-center justify-between py-4 text-[14.5px] font-medium [&::-webkit-details-marker]:hidden">
-                  Description
-                  <span className="text-[18px] leading-none transition-transform group-open:rotate-45">+</span>
-                </summary>
-                <p className="pb-5 text-[14.5px] leading-relaxed text-stone">{product.description}</p>
-              </details>
-              {product.details.length > 0 && (
-                <details className="group border-b border-line">
-                  <summary className="flex cursor-pointer list-none items-center justify-between py-4 text-[14.5px] font-medium [&::-webkit-details-marker]:hidden">
-                    Details
-                    <span className="text-[18px] leading-none transition-transform group-open:rotate-45">+</span>
-                  </summary>
-                  <ul className="list-disc pb-5 pl-5 text-[14.5px] leading-relaxed text-stone">
+            {product.isPlaceholder && (
+              <p className="mt-6 border-l-2 border-gold pl-3 text-[12.5px] leading-relaxed text-stone">
+                Development sample: the name, price, options and specification are placeholders, and the photograph is temporary stock photography. This is not a real POSH JEWEL product.
+              </p>
+            )}
+            <div className="mt-8 border-t border-line">
+              <Accordion title="Description" open>
+                <p>{product.description}</p>
+                {product.details.length > 0 && (
+                  <ul className="mt-3 list-disc pl-5">
                     {product.details.map((d) => (
                       <li key={d}>{d}</li>
                     ))}
                   </ul>
-                </details>
+                )}
+              </Accordion>
+              {product.specs.length > 0 && (
+                <Accordion title="Specifications">
+                  <dl className="divide-y divide-line">
+                    {product.specs.map((s) => (
+                      <div key={s.label} className="grid grid-cols-[minmax(110px,40%)_1fr] gap-4 py-2.5">
+                        <dt className="text-stone">{s.label}</dt>
+                        <dd className="text-obsidian">{s.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </Accordion>
               )}
+              <Accordion title="Delivery & returns">
+                <p>Delivery options, costs and the returns policy will be confirmed when online ordering opens. Checkout isn&rsquo;t open yet, so no orders are being taken.</p>
+                <p className="mt-3">
+                  <Link href="/delivery" className="text-obsidian underline underline-offset-4">
+                    Delivery
+                  </Link>
+                  <span className="mx-2" aria-hidden>
+                    ·
+                  </span>
+                  <Link href="/returns" className="text-obsidian underline underline-offset-4">
+                    Returns
+                  </Link>
+                </p>
+              </Accordion>
             </div>
           </div>
         </div>
@@ -108,5 +146,20 @@ export default async function ProductPage({ params }: Props) {
         </section>
       )}
     </div>
+  );
+}
+
+function Accordion({ title, open, children }: { title: string; open?: boolean; children: React.ReactNode }) {
+  return (
+    <details open={open} className="group border-b border-line">
+      <summary className="flex cursor-pointer list-none items-center justify-between py-4 text-[14.5px] [&::-webkit-details-marker]:hidden">
+        {title}
+        <span className="relative h-3 w-3" aria-hidden>
+          <span className="absolute left-0 top-1/2 h-px w-3 bg-current" />
+          <span className="absolute left-1/2 top-0 h-3 w-px bg-current transition-transform duration-300 group-open:scale-y-0" />
+        </span>
+      </summary>
+      <div className="pb-5 text-[14.5px] leading-relaxed text-stone">{children}</div>
+    </details>
   );
 }

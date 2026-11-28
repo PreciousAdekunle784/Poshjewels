@@ -1,5 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import type { ImageAsset, Tone } from "@/lib/commerce/types";
+import { isStock, stockLoader } from "@/lib/temp-photo";
 
 const TONES: Record<Tone, { bg: string; ink: string; rule: string }> = {
   ivory: { bg: "#efe9dd", ink: "rgba(9,9,9,0.55)", rule: "rgba(198,164,92,0.55)" },
@@ -32,7 +35,18 @@ export function BrandImage({
   className?: string;
 }) {
   if (asset.src) {
-    return <Image src={asset.src} alt={asset.alt} fill sizes={sizes} priority={priority} className={`object-cover ${className}`} />;
+    return (
+      <Image
+        src={asset.src}
+        alt={asset.alt}
+        fill
+        sizes={sizes}
+        priority={priority}
+        loader={isStock(asset.src) ? stockLoader : undefined}
+        className={`object-cover ${className}`}
+        style={asset.position ? { objectPosition: asset.position } : undefined}
+      />
+    );
   }
   const tone = TONES[asset.tone ?? "ivory"];
   return (
@@ -43,14 +57,14 @@ export function BrandImage({
           // Cards and thumbnails: everything sits at the bottom, leaving the top corners for labels.
           <span className="absolute inset-x-4 bottom-4 sm:inset-x-5 sm:bottom-5">
             <span className="mb-1.5 hidden font-serif text-[13px] italic leading-snug sm:line-clamp-2">{asset.brief}</span>
-            <span className="block font-sans text-[9px] font-semibold uppercase tracking-[0.16em]">Temporary image</span>
+            <span className="label-caps block font-sans">Temporary image</span>
           </span>
         ) : (
           // Large slots: label and brief share one corner — top-right when text is overlaid at the bottom-left.
           <span className={`absolute ${align === "right" ? "right-4 top-4 w-[min(46%,340px)] text-right sm:right-5 sm:top-5" : "inset-x-4 bottom-4 sm:inset-x-5 sm:bottom-5"}`}>
-            <span className="block font-sans text-[10px] font-semibold uppercase tracking-[0.18em]">Temporary image</span>
+            <span className="label-caps block font-sans">Temporary image</span>
             <span className="mt-2 line-clamp-4 block font-serif text-[14px] italic leading-snug sm:text-[16px]">{asset.brief}</span>
-            <span className="mt-2 block font-sans text-[10px] font-medium uppercase tracking-[0.16em] opacity-80">
+            <span className="label-caps mt-2 block font-sans opacity-80">
               {asset.width} × {asset.height}px
             </span>
           </span>

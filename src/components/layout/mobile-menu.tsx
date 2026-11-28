@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BrandImage } from "@/components/ui/brand-image";
 import { ArrowIcon, CloseIcon, PlusIcon } from "@/components/ui/icons";
+import { Logo } from "@/components/ui/logo";
+import { site } from "@/content/site";
 import type { NavDepartment } from "./nav-types";
 
 /**
@@ -36,7 +38,7 @@ export function MobileMenu({ open, onClose, departments }: { open: boolean; onCl
         className={`absolute inset-y-0 left-0 flex w-[88%] max-w-[400px] flex-col bg-white transition-transform duration-500 ease-[var(--ease-lux)] ${open ? "translate-x-0" : "-translate-x-full"}`}
       >
         <div className="flex h-[60px] shrink-0 items-center justify-between border-b border-line px-4">
-          <span className="wordmark text-[17px]">Posh Jewel</span>
+          <Logo className="text-[17px]" />
           <button type="button" onClick={onClose} className="-mr-2 flex h-11 w-11 items-center justify-center" aria-label="Close menu">
             <CloseIcon size={22} />
           </button>
@@ -52,10 +54,10 @@ export function MobileMenu({ open, onClose, departments }: { open: boolean; onCl
                     <PlusIcon size={18} className={`transition-transform duration-300 ${isOpen ? "rotate-45" : ""}`} />
                   </button>
                   {isOpen && (
-                    <div className="fade-up pb-5">
-                      <ul className="grid gap-1">
-                        {d.categories.map((c) => (
-                          <li key={c.handle}>
+                    <div className="pb-5">
+                      <ul className="stagger grid gap-1">
+                        {d.categories.map((c, i) => (
+                          <li key={c.handle} style={{ "--i": i } as React.CSSProperties}>
                             <Link href={`/shop/${d.handle}/${c.handle}`} onClick={onClose} className="flex items-center gap-3 py-1.5">
                               <span className="relative h-14 w-11 shrink-0 overflow-hidden">
                                 <BrandImage asset={c.image} sizes="44px" compact className="[&_span]:hidden" />
@@ -76,18 +78,21 @@ export function MobileMenu({ open, onClose, departments }: { open: boolean; onCl
           </ul>
           <ul className="mt-6 grid gap-1">
             {[
-              ["/new-arrivals", "New Arrivals"],
+              ["/new-arrivals", "New arrivals"],
               ["/about", "About"],
               ["/wishlist", "Wishlist"],
               ["/account", "Account"],
             ].map(([href, label]) => (
               <li key={href}>
-                <Link href={href} onClick={onClose} className="nav-text block py-2.5">
+                <Link href={href} onClick={onClose} className="block py-2.5 text-[15px]">
                   {label}
                 </Link>
               </li>
             ))}
           </ul>
+          <p className="mt-6 border-t border-line pt-5 text-[13px] text-stone">
+            {site.region.country} · {site.region.symbol} {site.region.currency}
+          </p>
         </nav>
       </div>
     </div>

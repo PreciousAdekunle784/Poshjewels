@@ -23,7 +23,7 @@ export default function AccountPage() {
         ].map(([href, label]) => (
           <li key={href}>
             <Link href={href} className="group flex items-center justify-between border border-line px-5 py-4 transition-colors hover:border-obsidian">
-              <span className="text-[15px] font-medium">{label}</span>
+              <span className="text-[15px]">{label}</span>
               <ArrowIcon size={16} className="transition-transform group-hover:translate-x-1" />
             </Link>
           </li>

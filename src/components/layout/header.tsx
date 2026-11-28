@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "@/components/state/store-state";
 import { BagIcon, ChevronIcon, HeartIcon, MenuIcon, SearchIcon, UserIcon } from "@/components/ui/icons";
+import { Logo } from "@/components/ui/logo";
 import { MegaMenu } from "./mega-menu";
 import { MobileMenu } from "./mobile-menu";
 import type { NavDepartment } from "./nav-types";
@@ -15,6 +16,8 @@ export function Header({ departments }: { departments: NavDepartment[] }) {
   const [open, setOpen] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [bump, setBump] = useState(0);
+  const lastCount = useRef(store.bagCount);
   const sentinel = useRef<HTMLSpanElement>(null);
   const timer = useRef<number | undefined>(undefined);
 
@@ -31,6 +34,12 @@ export function Header({ departments }: { departments: NavDepartment[] }) {
     setOpen(null);
     setMobileOpen(false);
   }, [pathname]);
+
+  // A small pulse on the bag count when something is added.
+  useEffect(() => {
+    if (store.ready && store.bagCount > lastCount.current) setBump((n) => n + 1);
+    lastCount.current = store.bagCount;
+  }, [store.bagCount, store.ready]);
 
   useEffect(() => {
     if (!open) return;
@@ -51,8 +60,13 @@ export function Header({ departments }: { departments: NavDepartment[] }) {
   return (
     <>
       <span ref={sentinel} className="block h-0" aria-hidden />
-      <header className={`sticky top-0 z-40 bg-white transition-[border-color] duration-300 ${scrolled || open ? "border-b border-line" : "border-b border-transparent"}`} onMouseLeave={() => hover(null, 180)}>
-        <div className="container-lux grid h-[60px] grid-cols-[1fr_auto_1fr] items-center lg:h-[76px]">
+      {/* Compact on scroll (desktop): the header is sticky at -16px, so 60px of its 76px stay in view, and the
+          row shifts down by half that with a transform. No height change, so nothing below it moves. */}
+      <header
+        className={`sticky top-0 z-40 border-b bg-white transition-[border-color,box-shadow] duration-300 lg:top-[-16px] ${scrolled || open ? "border-line" : "border-transparent"} ${scrolled && !open ? "lg:shadow-[0_8px_24px_-20px_rgba(9,9,9,0.35)]" : ""}`}
+        onMouseLeave={() => hover(null, 180)}
+      >
+        <div className={`container-lux grid h-[60px] grid-cols-[1fr_auto_1fr] items-center transition-transform duration-500 ease-[var(--ease-lux)] lg:h-[76px] ${scrolled ? "lg:translate-y-2" : ""}`}>
           {/* Left: mobile menu button / desktop primary navigation */}
           <div className="flex items-center">
             <button type="button" onClick={() => setMobileOpen(true)} className="-ml-2 flex h-11 w-11 items-center justify-center lg:hidden" aria-label="Open menu" aria-expanded={mobileOpen}>
@@ -87,8 +101,8 @@ export function Header({ departments }: { departments: NavDepartment[] }) {
             </nav>
           </div>
 
-          <Link href="/" className="wordmark text-[18px] sm:text-[21px] lg:text-[24px]" aria-label="POSH JEWEL, home" onMouseEnter={() => hover(null, 80)}>
-            Posh Jewel
+          <Link href="/" className={`origin-center transition-transform duration-500 ease-[var(--ease-lux)] ${scrolled ? "lg:scale-[0.88]" : ""}`} aria-label="POSH JEWEL, home" onMouseEnter={() => hover(null, 80)}>
+            <Logo className="text-[18px] sm:text-[21px] lg:text-[25px]" />
           </Link>
 
           {/* Right: secondary links and controls */}
@@ -97,7 +111,7 @@ export function Header({ departments }: { departments: NavDepartment[] }) {
               <ul className="flex items-center gap-7">
                 <li>
                   <Link href="/new-arrivals" className="nav-text link-line" aria-current={active("/new-arrivals") ? "page" : undefined}>
-                    New Arrivals
+                    New arrivals
                   </Link>
                 </li>
                 <li>
@@ -121,7 +135,9 @@ export function Header({ departments }: { departments: NavDepartment[] }) {
               <button type="button" onClick={store.openBag} className="relative -mr-2 hidden h-11 w-11 items-center justify-center lg:flex" aria-label={`Bag, ${store.bagCount} ${store.bagCount === 1 ? "item" : "items"}`}>
                 <BagIcon />
                 {store.ready && store.bagCount > 0 && (
-                  <span className="price absolute right-0.5 top-1.5 flex h-4 min-w-4 items-center justify-center bg-obsidian px-1 text-[10px] font-semibold text-ivory">{store.bagCount}</span>
+                  <span key={bump} className={`price absolute right-0.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-obsidian px-1 text-[10px] font-medium text-ivory ${bump ? "pop" : ""}`}>
+                    {store.bagCount}
+                  </span>
                 )}
               </button>
             </div>
@@ -135,7 +151,7 @@ export function Header({ departments }: { departments: NavDepartment[] }) {
           </div>
         )}
       </header>
-      {current && <div className="fixed inset-0 top-0 z-30 hidden bg-obsidian/25 lg:block" onMouseEnter={() => hover(null, 120)} onClick={() => setOpen(null)} aria-hidden />}
+      {current && <div className="fade-in fixed inset-0 top-0 z-30 hidden bg-obsidian/20 lg:block" onMouseEnter={() => hover(null, 120)} onClick={() => setOpen(null)} aria-hidden />}
 
       <MobileMenu open={mobileOpen} onClose={() => setMobileOpen(false)} departments={departments} />
     </>

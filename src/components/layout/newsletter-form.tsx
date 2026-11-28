@@ -40,7 +40,7 @@ export function NewsletterForm({ tone = "dark" }: { tone?: "dark" | "light" }) {
           placeholder="Your email address"
           className={`h-12 min-w-0 flex-1 bg-transparent text-[16px] outline-none ${onDark ? "placeholder:text-ivory/50" : "placeholder:text-stone"}`}
         />
-        <button type="submit" disabled={pending} className={`eyebrow shrink-0 pl-4 disabled:opacity-50 ${onDark ? "text-gold" : ""}`}>
+        <button type="submit" disabled={pending} className={`shrink-0 pl-4 text-[14px] transition-colors disabled:opacity-50 ${onDark ? "text-gold hover:text-ivory" : "hover:text-stone"}`}>
           {pending ? "Sending…" : "Subscribe"}
         </button>
       </div>
