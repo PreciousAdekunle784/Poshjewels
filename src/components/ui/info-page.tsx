@@ -8,14 +8,14 @@ export function InfoPage({ eyebrow, title, intro, children, contactLink = true }
   return (
     <div className="container-lux grid gap-10 pb-20 pt-8 lg:grid-cols-12 lg:pt-14">
       <header className="lg:col-span-5">
-        <p className="eyebrow text-stone">{eyebrow}</p>
+        <p className="eyebrow text-gold">{eyebrow}</p>
         <h1 className="caps t-campaign mt-2.5">{title}</h1>
-        <p className="mt-5 max-w-[42ch] leading-relaxed text-stone">{intro}</p>
+        <p className="mt-5 max-w-[42ch] leading-relaxed text-muted">{intro}</p>
       </header>
-      <div className="max-w-[62ch] space-y-8 text-[15px] leading-relaxed lg:col-span-6 lg:col-start-7 [&_h2]:font-serif [&_h2]:text-[26px] [&_h2]:leading-tight [&_p]:mt-2 [&_p]:text-stone">
+      <div className="max-w-[62ch] space-y-8 text-[15px] leading-relaxed lg:col-span-6 lg:col-start-7 [&_h2]:font-serif [&_h2]:text-[26px] [&_h2]:leading-tight [&_p]:mt-2 [&_p]:text-muted">
         {children}
         {contactLink && (
-          <p className="border-t border-line pt-6 text-[13px]">
+          <p className="border-t border-hairline pt-6 text-[13px]">
             Questions in the meantime? See{" "}
             <Link href="/contact" className="underline underline-offset-4">
               contact

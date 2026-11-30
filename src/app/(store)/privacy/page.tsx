@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { InfoPage, ToConfirm } from "@/components/ui/info-page";
 
-export const metadata: Metadata = { title: "Privacy", description: "How the POSH JEWEL website handles your information." };
+export const metadata: Metadata = { title: "Privacy", description: "How the POSH JEWELS website handles your information." };
 
 /** Describes only what this site actually does today. The full policy comes from the brand before launch. */
 export default function PrivacyPage() {
@@ -13,7 +13,7 @@ export default function PrivacyPage() {
       </section>
       <section>
         <h2>Newsletter</h2>
-        <p>If you subscribe, your email address is passed to the newsletter service connected to this site, only to send you POSH JEWEL emails. If no service is connected, the form says so and your address is not kept.</p>
+        <p>If you subscribe, your email address is passed to the newsletter service connected to this site, only to send you POSH JEWELS emails. If no service is connected, the form says so and your address is not kept.</p>
       </section>
       <section>
         <h2>Accounts and payments</h2>
@@ -21,7 +21,7 @@ export default function PrivacyPage() {
       </section>
       <section>
         <h2>Full policy</h2>
-        <ToConfirm>To be confirmed by POSH JEWEL: the data controller&rsquo;s details, how long data is kept, your rights under UK GDPR, and how to contact us about your data.</ToConfirm>
+        <ToConfirm>To be confirmed by POSH JEWELS: the data controller&rsquo;s details, how long data is kept, your rights under UK GDPR, and how to contact us about your data.</ToConfirm>
       </section>
     </InfoPage>
   );

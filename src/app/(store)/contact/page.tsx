@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { site } from "@/content/site";
 import { InfoPage, ToConfirm } from "@/components/ui/info-page";
 
-export const metadata: Metadata = { title: "Contact", description: "Contact POSH JEWEL." };
+export const metadata: Metadata = { title: "Contact", description: "Contact POSH JEWELS." };
 
 export default function ContactPage() {
   const { email, phone } = site.footer.contact;
@@ -31,7 +31,7 @@ export default function ContactPage() {
             )}
           </ul>
         ) : (
-          <ToConfirm>Contact details are being added. They will appear here, and in the footer, as soon as POSH JEWEL confirms them.</ToConfirm>
+          <ToConfirm>Contact details are being added. They will appear here, and in the footer, as soon as POSH JEWELS confirms them.</ToConfirm>
         )}
       </section>
     </InfoPage>

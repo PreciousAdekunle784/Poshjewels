@@ -1,21 +1,24 @@
 @import "tailwindcss";
 
 /* ──────────────────────────────────────────────────────────────────────────
-   POSH JEWEL — design tokens
-   Brand: obsidian #090909 · charcoal #171717 · champagne gold #C6A45C · warm ivory #F5F1E8 · white.
-   Two derived tones only: `stone` for secondary text and `line` for hairlines.
-   Gold is an accent (rules, label fills, text on dark) — never small text on light backgrounds,
-   where its contrast is too low.
+   POSH JEWELS — design tokens (from the brand guide: black, gold, champagne, cream)
+   Grounds, darkest to lightest: deep (footer, editorial bands, photo shades) · ground (the page)
+   · raised (panels, alternate sections) · smoke (image wells, inputs).
+   Text: ink (warm cream) and muted. Accents: gold (the brand gold: primary buttons, prices on sale,
+   labels, rules) and champagne (the monogram's soft gold: tagline, small accents).
+   Gold is an accent, not a fill for large areas.
    ────────────────────────────────────────────────────────────────────────── */
 @theme {
-  --color-obsidian: #090909;
-  --color-charcoal: #171717;
-  --color-gold: #c6a45c;
-  --color-ivory: #f5f1e8;
-  --color-white: #ffffff;
-  --color-stone: #6b665e;
-  --color-line: #e3ddd0;
-  --color-sand: #ebe4d5;
+  --color-deep: #050404;
+  --color-ground: #0b0a08;
+  --color-raised: #14110e;
+  --color-smoke: #1d1915;
+  --color-hairline: #2e2821;
+  --color-ink: #f3ead8;
+  --color-muted: #a89e8e;
+  --color-gold: #d4af37;
+  --color-gold-light: #e7c75e;
+  --color-champagne: #e8d4ae;
 
   --font-serif: var(--font-cormorant), "Cormorant", Georgia, serif;
   --font-sans: var(--font-dm-sans), "Helvetica Neue", Arial, sans-serif;
@@ -33,8 +36,9 @@
     -webkit-text-size-adjust: 100%;
   }
   body {
-    background: var(--color-white);
-    color: var(--color-obsidian);
+    background: var(--color-ground);
+    color: var(--color-ink);
+    color-scheme: dark;
     font-family: var(--font-sans);
     font-size: 15px;
     font-weight: 400;
@@ -49,11 +53,11 @@
     }
   }
   ::selection {
-    background: var(--color-obsidian);
-    color: var(--color-ivory);
+    background: var(--color-gold);
+    color: var(--color-ground);
   }
   :focus-visible {
-    outline: 1.5px solid var(--color-obsidian);
+    outline: 1.5px solid var(--color-gold);
     outline-offset: 3px;
   }
   button {
@@ -118,10 +122,12 @@
     letter-spacing: -0.012em;
     text-wrap: balance;
   }
+  /* The accent word of a heading is set in brand gold, as in the brand guide. */
   .display em,
   .caps em {
     font-style: italic;
     font-weight: 400;
+    color: var(--color-gold);
   }
   /* Campaign capitals: hero, editorials and section titles. */
   .caps {
@@ -184,14 +190,15 @@
     justify-content: center;
     gap: 0.75rem;
     min-height: 50px;
-    padding: 0 1.9rem;
+    padding: 0 2rem;
+    border-radius: 999px;
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     border: 1px solid currentColor;
     white-space: nowrap;
-    transition: color 450ms var(--ease-lux), border-color 450ms var(--ease-lux);
+    transition: color 450ms var(--ease-lux), border-color 450ms var(--ease-lux), background-color 450ms var(--ease-lux);
   }
   .btn::before {
     content: "";
@@ -211,55 +218,34 @@
     opacity: 0.45;
     cursor: not-allowed;
   }
-  .btn-dark {
-    background: var(--color-obsidian);
-    border-color: var(--color-obsidian);
-    color: var(--color-ivory);
-  }
-  .btn-dark::before {
-    background: var(--color-gold);
-  }
-  .btn-dark:hover:not(:disabled),
-  .btn-dark:focus-visible {
-    color: var(--color-obsidian);
-    border-color: var(--color-gold);
-  }
-  .btn-outline {
-    background: transparent;
-    color: var(--color-obsidian);
-  }
-  .btn-outline::before {
-    background: var(--color-obsidian);
-  }
-  .btn-outline:hover:not(:disabled),
-  .btn-outline:focus-visible {
-    color: var(--color-ivory);
-  }
+  /* Primary: the brand gold, as in the brand guide. Hover brightens it. */
+  .btn-dark,
   .btn-light {
-    background: var(--color-ivory);
-    border-color: var(--color-ivory);
-    color: var(--color-obsidian);
-  }
-  .btn-light::before {
     background: var(--color-gold);
-  }
-  .btn-light:hover:not(:disabled),
-  .btn-light:focus-visible {
     border-color: var(--color-gold);
+    color: var(--color-ground);
   }
-
-  /* Outline on dark grounds and photographs. */
+  .btn-dark::before,
+  .btn-light::before {
+    background: var(--color-gold-light);
+  }
+  /* Secondary: a cream outline that fills on hover. */
+  .btn-outline,
   .btn-outline-light {
     background: transparent;
-    color: var(--color-ivory);
-    border-color: rgba(245, 241, 232, 0.85);
+    color: var(--color-ink);
+    border-color: rgba(243, 234, 216, 0.45);
   }
+  .btn-outline::before,
   .btn-outline-light::before {
-    background: var(--color-ivory);
+    background: var(--color-ink);
   }
+  .btn-outline:hover:not(:disabled),
+  .btn-outline:focus-visible,
   .btn-outline-light:hover:not(:disabled),
   .btn-outline-light:focus-visible {
-    color: var(--color-obsidian);
+    color: var(--color-ground);
+    border-color: var(--color-ink);
   }
 
   /* Text link with a hairline that draws in from the left. */
@@ -300,14 +286,14 @@
     width: 100%;
     min-height: 50px;
     padding: 0.75rem 1rem;
-    background: var(--color-white);
-    border: 1px solid var(--color-line);
+    background: var(--color-smoke);
+    border: 1px solid var(--color-hairline);
     border-radius: 0;
     font-size: 16px; /* 16px stops iOS zooming into fields */
   }
   .field:focus {
     outline: none;
-    border-color: var(--color-obsidian);
+    border-color: var(--color-gold);
   }
 
   .no-scrollbar {

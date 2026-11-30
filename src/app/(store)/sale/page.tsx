@@ -3,7 +3,7 @@ import { commerce } from "@/lib/commerce";
 import { keepQuery, readFilters, readSort, type SearchParams } from "@/lib/params";
 import { CatalogView } from "@/components/catalog/catalog-view";
 
-export const metadata: Metadata = { title: "Sale", description: "Reduced pieces at POSH JEWEL.", alternates: { canonical: "/sale" } };
+export const metadata: Metadata = { title: "Sale", description: "Reduced pieces at POSH JEWELS.", alternates: { canonical: "/sale" } };
 
 /** Products that are genuinely reduced: only those with a compare-at price in the catalogue. */
 export default async function SalePage({ searchParams }: { searchParams: SearchParams }) {

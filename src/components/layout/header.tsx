@@ -63,12 +63,12 @@ export function Header({ departments }: { departments: NavDepartment[] }) {
     ...departments.map((d) => ({ href: `/shop/${d.handle}`, label: shortName(d), dept: d })),
     { href: "/sale", label: "Sale" },
   ];
-  const icon = "flex h-11 w-11 items-center justify-center transition-colors hover:text-stone";
+  const icon = "flex h-11 w-11 items-center justify-center transition-colors hover:text-muted";
 
   return (
     <>
       <span ref={sentinel} className="block h-0" aria-hidden />
-      <header className={`sticky top-0 z-40 border-b bg-white transition-[border-color,box-shadow] duration-300 ${scrolled || open ? "border-line" : "border-transparent lg:border-line"} ${scrolled && !open ? "shadow-[0_10px_24px_-22px_rgba(9,9,9,0.4)]" : ""}`} onMouseLeave={() => hover(null, 180)}>
+      <header className={`sticky top-0 z-40 border-b bg-ground transition-[border-color,box-shadow] duration-300 ${scrolled || open ? "border-hairline" : "border-transparent lg:border-hairline"} ${scrolled && !open ? "shadow-[0_10px_24px_-22px_rgba(9,9,9,0.4)]" : ""}`} onMouseLeave={() => hover(null, 180)}>
         {/* Row 1: menu and search · wordmark · account, wishlist and bag */}
         <div className="container-lux grid h-14 grid-cols-[1fr_auto_1fr] items-center lg:h-[68px]">
           <div className="-ml-2.5 flex items-center" onMouseEnter={() => hover(null, 80)}>
@@ -83,8 +83,8 @@ export function Header({ departments }: { departments: NavDepartment[] }) {
             </Link>
           </div>
 
-          <Link href="/" className="justify-self-center" aria-label="POSH JEWEL, home" onMouseEnter={() => hover(null, 80)}>
-            <Logo className="text-[16px] min-[380px]:text-[18px] sm:text-[21px] lg:text-[26px]" />
+          <Link href="/" className="justify-self-center" aria-label="POSH JEWELS, home" onMouseEnter={() => hover(null, 80)}>
+            <Logo layout="responsive" className="text-[11px] min-[380px]:text-[12px] lg:text-[22px]" markClassName="h-7 w-auto lg:h-11" />
           </Link>
 
           <div className="-mr-2.5 flex items-center justify-end" onMouseEnter={() => hover(null, 80)}>
@@ -98,7 +98,7 @@ export function Header({ departments }: { departments: NavDepartment[] }) {
             <button type="button" onClick={store.openBag} className={`${icon} relative`} aria-label={`Bag, ${store.bagCount} ${store.bagCount === 1 ? "item" : "items"}`}>
               <BagIcon size={20} />
               {store.ready && store.bagCount > 0 && (
-                <span key={bump} className={`price absolute right-0.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-obsidian px-1 text-[10px] font-medium text-ivory ${bump ? "pop" : ""}`}>
+                <span key={bump} className={`price absolute right-0.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-medium text-ground ${bump ? "pop" : ""}`}>
                   {store.bagCount}
                 </span>
               )}
@@ -107,7 +107,7 @@ export function Header({ departments }: { departments: NavDepartment[] }) {
         </div>
 
         {/* Row 2 (desktop): the navigation row, with mega-menus on the departments */}
-        <nav aria-label="Main" className="hidden border-t border-line lg:block">
+        <nav aria-label="Main" className="hidden border-t border-hairline lg:block">
           <ul className="flex h-11 items-center justify-center gap-10">
             {items.map((it) => (
               <li key={it.href} className="flex h-full items-center" onMouseEnter={() => hover(it.dept?.handle ?? null, it.dept ? 120 : 80)}>
@@ -122,7 +122,7 @@ export function Header({ departments }: { departments: NavDepartment[] }) {
                   <button
                     type="button"
                     onClick={() => setOpen(open === it.dept!.handle ? null : it.dept!.handle)}
-                    className="ml-1 flex h-8 w-5 items-center justify-center text-stone hover:text-obsidian"
+                    className="ml-1 flex h-8 w-5 items-center justify-center text-muted hover:text-ink"
                     aria-label={`${it.dept.name} menu`}
                     aria-expanded={open === it.dept.handle}
                   >
@@ -142,11 +142,11 @@ export function Header({ departments }: { departments: NavDepartment[] }) {
       </header>
 
       {/* Row 2 (phones and tablets): the same navigation as a sideways-scrolling row; it scrolls away with the page. */}
-      <nav aria-label="Shop" className="border-b border-line bg-white lg:hidden">
+      <nav aria-label="Shop" className="border-b border-hairline bg-ground lg:hidden">
         <ul className="no-scrollbar container-lux flex h-11 items-center justify-between gap-6 overflow-x-auto">
           {items.map((it) => (
             <li key={it.href} className="shrink-0">
-              <Link href={it.href} className={`nav-text block py-3 text-[11.5px] ${active(it.href) ? "border-b border-obsidian" : ""}`} aria-current={active(it.href) ? "page" : undefined}>
+              <Link href={it.href} className={`nav-text block py-3 text-[11.5px] ${active(it.href) ? "border-b border-ink" : ""}`} aria-current={active(it.href) ? "page" : undefined}>
                 {it.label}
               </Link>
             </li>
@@ -154,7 +154,7 @@ export function Header({ departments }: { departments: NavDepartment[] }) {
         </ul>
       </nav>
 
-      {current && <div className="fade-in fixed inset-0 top-0 z-30 hidden bg-obsidian/20 lg:block" onMouseEnter={() => hover(null, 120)} onClick={() => setOpen(null)} aria-hidden />}
+      {current && <div className="fade-in fixed inset-0 top-0 z-30 hidden bg-deep/60 lg:block" onMouseEnter={() => hover(null, 120)} onClick={() => setOpen(null)} aria-hidden />}
 
       <MobileMenu open={mobileOpen} onClose={() => setMobileOpen(false)} departments={departments} />
     </>

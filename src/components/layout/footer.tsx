@@ -24,7 +24,7 @@ function Column({ title, links }: { title: string; links: [string, string][] }) 
       <ul className="mt-4 grid gap-2.5 text-[14px]">
         {links.map(([href, label]) => (
           <li key={href}>
-            <Link href={href} className="text-ivory/70 transition-colors hover:text-ivory">
+            <Link href={href} className="text-ink/70 transition-colors hover:text-ink">
               {label}
             </Link>
           </li>
@@ -46,17 +46,17 @@ export function Footer({ departments }: { departments: NavDepartment[] }) {
     ...departments.map((d): [string, string] => [`/shop/${d.handle}`, d.handle === "wristwatches" ? "Watches" : d.name]),
     ["/sale", "Sale"],
     ["/shop", "Shop the collection"],
-    ["/about", "About Posh Jewel"],
+    ["/about", "About Posh Jewels"],
   ];
 
   return (
-    <footer className="bg-obsidian text-ivory">
+    <footer className="border-t border-hairline bg-deep text-ink">
       {/* Newsletter */}
-      <div className="border-b border-ivory/10">
+      <div className="border-b border-ink/10">
         <div className="container-lux grid items-end gap-8 py-14 lg:grid-cols-12 lg:py-20">
           <div className="lg:col-span-6">
             <h2 className="caps t-section">{site.newsletter.headline}</h2>
-            <p className="mt-3 max-w-[42ch] text-ivory/65">{site.newsletter.copy}</p>
+            <p className="mt-3 max-w-[42ch] text-ink/65">{site.newsletter.copy}</p>
           </div>
           <div className="lg:col-span-5 lg:col-start-8">
             <NewsletterForm tone="dark" />
@@ -66,20 +66,21 @@ export function Footer({ departments }: { departments: NavDepartment[] }) {
 
       <div className="container-lux grid grid-cols-2 gap-x-6 gap-y-10 py-14 sm:grid-cols-3 lg:grid-cols-12 lg:py-16">
         <div className="col-span-2 sm:col-span-3 lg:col-span-4">
-          <Logo className="text-[24px]" tone="light" />
-          <p className="mt-5 max-w-[34ch] text-[14px] leading-relaxed text-ivory/65">{site.footer.blurb}</p>
+          <Logo layout="stack" className="text-[18px]" markClassName="h-16 w-auto" />
+          <p className="mt-3 font-serif text-[19px] italic text-champagne">{site.tagline}</p>
+          <p className="mt-5 max-w-[34ch] text-[14px] leading-relaxed text-ink/65">{site.footer.blurb}</p>
           {(contact.email || contact.phone) && (
             <ul className="mt-5 grid gap-1.5 text-[14px]">
               {contact.email && (
                 <li>
-                  <a href={`mailto:${contact.email}`} className="text-ivory/80 underline-offset-4 hover:underline">
+                  <a href={`mailto:${contact.email}`} className="text-ink/80 underline-offset-4 hover:underline">
                     {contact.email}
                   </a>
                 </li>
               )}
               {contact.phone && (
                 <li>
-                  <a href={`tel:${contact.phone.replace(/\s+/g, "")}`} className="text-ivory/80 underline-offset-4 hover:underline">
+                  <a href={`tel:${contact.phone.replace(/\s+/g, "")}`} className="text-ink/80 underline-offset-4 hover:underline">
                     {contact.phone}
                   </a>
                 </li>
@@ -90,7 +91,7 @@ export function Footer({ departments }: { departments: NavDepartment[] }) {
             <ul className="mt-6 flex gap-5 text-[13.5px]">
               {socials.map((s) => (
                 <li key={s.label}>
-                  <a href={s.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-ivory/75 hover:text-ivory">
+                  <a href={s.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-ink/75 hover:text-ink">
                     {s.label === "Instagram" && <InstagramIcon size={15} />}
                     {s.label}
                   </a>
@@ -110,15 +111,15 @@ export function Footer({ departments }: { departments: NavDepartment[] }) {
         </div>
       </div>
 
-      <div className="container-lux flex flex-col gap-3 border-t border-ivory/10 py-6 text-[12px] text-ivory/45 lg:flex-row lg:items-center lg:justify-between">
-        <p>© {new Date().getFullYear()} POSH JEWEL</p>
+      <div className="container-lux flex flex-col gap-3 border-t border-ink/10 py-6 text-[12px] text-ink/45 lg:flex-row lg:items-center lg:justify-between">
+        <p>© {new Date().getFullYear()} POSH JEWELS</p>
         {/* Honest preview notice while the development catalogue is in use. */}
         {process.env.COMMERCE_PROVIDER !== "medusa" && <p>Preview store: products, prices and photography are temporary samples, and checkout is not yet open.</p>}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {payments.length > 0 && (
             <ul className="flex gap-2" aria-label="Accepted payment methods">
               {payments.map((m) => (
-                <li key={m} className="border border-ivory/20 px-2 py-0.5 text-[11px] text-ivory/70">
+                <li key={m} className="border border-ink/20 px-2 py-0.5 text-[11px] text-ink/70">
                   {m}
                 </li>
               ))}

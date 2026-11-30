@@ -9,17 +9,17 @@ import type { NavDepartment } from "./nav-types";
 export function MegaMenu({ department, onNavigate }: { department: NavDepartment; onNavigate: () => void }) {
   const features = department.categories.slice(0, 2);
   return (
-    <div key={department.handle} className="mega-in border-t border-line bg-white" role="region" aria-label={`${department.name} menu`}>
+    <div key={department.handle} className="mega-in border-t border-hairline bg-ground" role="region" aria-label={`${department.name} menu`}>
       <div className="container-lux grid grid-cols-12 gap-8 py-10">
         <div className="col-span-3">
-          <p className="eyebrow text-stone">{department.tagline}</p>
+          <p className="eyebrow text-gold">{department.tagline}</p>
           <p className="caps mt-3 text-[38px]">{department.handle === "wristwatches" ? "Watches" : department.name}</p>
-          <p className="mt-3 max-w-[30ch] text-[14px] leading-relaxed text-stone">{department.description}</p>
+          <p className="mt-3 max-w-[30ch] text-[14px] leading-relaxed text-muted">{department.description}</p>
           <Link href={`/shop/${department.handle}`} onClick={onNavigate} className="link-arrow mt-6">
             Shop all {department.name.toLowerCase()} <ArrowIcon size={15} />
           </Link>
         </div>
-        <ul className="stagger col-span-3 col-start-5 grid content-start gap-1 border-l border-line pl-8">
+        <ul className="stagger col-span-3 col-start-5 grid content-start gap-1 border-l border-hairline pl-8">
           {department.categories.map((c, i) => (
             <li key={c.handle} style={{ "--i": i } as React.CSSProperties}>
               <Link href={`/shop/${department.handle}/${c.handle}`} onClick={onNavigate} className="link-line inline-block py-1.5 text-[15px]">

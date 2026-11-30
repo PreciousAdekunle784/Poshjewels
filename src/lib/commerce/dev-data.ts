@@ -7,7 +7,7 @@
  *
  * Photography: where a slot has a `src`, it is TEMPORARY stock photography from Unsplash
  * (images.unsplash.com, Unsplash Licence), chosen to match the category, and listed in
- * TEMP-PHOTOGRAPHY.md. It does not show POSH JEWEL products. Photos showing third-party watch
+ * TEMP-PHOTOGRAPHY.md. It does not show POSH JEWELS products. Photos showing third-party watch
  * branding were deliberately not used, so some slots remain marked placeholders with a shot brief.
  * Replace all of this with real data and brand photography from the commerce backend.
  */

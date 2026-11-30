@@ -5,9 +5,9 @@ import { ProductCard } from "./product-card";
 export function ProductGrid({ products, departments, priorityCount = 0, badge }: { products: Product[]; departments: Department[]; priorityCount?: number; badge?: "bestseller" }) {
   const categoryName = (p: Product) => departments.find((d) => d.handle === p.department)?.categories.find((c) => c.handle === p.category)?.name;
   return (
-    <ul className="grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-3 md:gap-x-5 xl:grid-cols-4 xl:gap-y-14">
+    <ul className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-4 xl:grid-cols-4 xl:gap-5">
       {products.map((p, i) => (
-        <li key={p.id}>
+        <li key={p.id} className="h-full">
           <ProductCard product={p} categoryName={categoryName(p)} priority={i < priorityCount} badge={badge} />
         </li>
       ))}

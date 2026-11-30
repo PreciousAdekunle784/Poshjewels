@@ -21,23 +21,23 @@ export function BagView() {
   }
   return (
     <div className="grid gap-10 lg:grid-cols-12">
-      <ul className="divide-y divide-line border-y border-line lg:col-span-8">
+      <ul className="divide-y divide-hairline border-y border-hairline lg:col-span-8">
         {store.bag.map((l) => (
           <li key={l.variantId} className="flex flex-wrap items-center justify-between gap-4 py-6">
             <div className="flex items-center gap-4">
-              <Link href={`/products/${l.handle}`} className="relative block aspect-[4/5] w-[72px] shrink-0 overflow-hidden bg-ivory" tabIndex={-1} aria-hidden>
+              <Link href={`/products/${l.handle}`} className="relative block aspect-[4/5] w-[72px] shrink-0 overflow-hidden bg-raised" tabIndex={-1} aria-hidden>
                 {l.image && <BrandImage asset={l.image} sizes="72px" compact className="[&_span]:hidden" />}
               </Link>
               <div>
               <Link href={`/products/${l.handle}`} className="text-[15.5px] underline-offset-4 hover:underline">
                 {l.title}
               </Link>
-              {l.variantTitle && <p className="text-[13px] text-stone">{l.variantTitle}</p>}
-              <p className="price text-[13px] text-stone">{formatMoney(l.price)} each</p>
+              {l.variantTitle && <p className="text-[13px] text-muted">{l.variantTitle}</p>}
+              <p className="price text-[13px] text-muted">{formatMoney(l.price)} each</p>
               </div>
             </div>
             <div className="flex items-center gap-6">
-              <div className="inline-flex h-10 items-center border border-line">
+              <div className="inline-flex h-10 items-center border border-hairline">
                 <button type="button" onClick={() => store.setQuantity(l.variantId, l.quantity - 1)} className="flex h-10 w-10 items-center justify-center" aria-label={`Decrease ${l.title}`}>
                   <MinusIcon size={14} />
                 </button>
@@ -49,14 +49,14 @@ export function BagView() {
                 </button>
               </div>
               <span className="price w-20 text-right">{formatMoney(l.price * l.quantity)}</span>
-              <button type="button" onClick={() => store.removeFromBag(l.variantId)} className="text-[13px] text-stone underline underline-offset-4 hover:text-obsidian">
+              <button type="button" onClick={() => store.removeFromBag(l.variantId)} className="text-[13px] text-muted underline underline-offset-4 hover:text-ink">
                 Remove
               </button>
             </div>
           </li>
         ))}
       </ul>
-      <aside className="h-fit bg-ivory p-6 lg:col-span-4">
+      <aside className="h-fit bg-raised p-6 lg:col-span-4">
         <p className="caps text-[22px]">Summary</p>
         <div className="mt-5 flex items-baseline justify-between">
           <span>Subtotal</span>
@@ -65,7 +65,7 @@ export function BagView() {
         <button type="button" disabled className="btn btn-dark mt-6 w-full">
           Checkout — coming soon
         </button>
-        <p className="mt-3 text-[12.5px] leading-relaxed text-stone">Online payment is being connected. Delivery and payment options will appear here when checkout opens. Your bag is saved on this device.</p>
+        <p className="mt-3 text-[12.5px] leading-relaxed text-muted">Online payment is being connected. Delivery and payment options will appear here when checkout opens. Your bag is saved on this device.</p>
       </aside>
     </div>
   );

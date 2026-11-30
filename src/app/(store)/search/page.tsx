@@ -41,13 +41,13 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
       <div className="mt-12 grid gap-10 md:grid-cols-3">
         {departments.map((d) => (
           <section key={d.handle} aria-labelledby={`browse-${d.handle}`}>
-            <h2 id={`browse-${d.handle}`} className="eyebrow text-stone">
+            <h2 id={`browse-${d.handle}`} className="eyebrow text-gold">
               {d.name}
             </h2>
-            <ul className="mt-4 grid gap-1 border-t border-line">
+            <ul className="mt-4 grid gap-1 border-t border-hairline">
               {d.categories.map((c) => (
-                <li key={c.handle} className="border-b border-line">
-                  <Link href={`/shop/${d.handle}/${c.handle}`} className="flex items-center justify-between py-3 text-[15px] transition-colors hover:text-stone">
+                <li key={c.handle} className="border-b border-hairline">
+                  <Link href={`/shop/${d.handle}/${c.handle}`} className="flex items-center justify-between py-3 text-[15px] transition-colors hover:text-muted">
                     {c.name}
                     <span aria-hidden>→</span>
                   </Link>

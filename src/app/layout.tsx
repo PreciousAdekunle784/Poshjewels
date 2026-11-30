@@ -20,13 +20,13 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "POSH JEWEL — Jewellery, Hair & Wristwatches", template: "%s · POSH JEWEL" },
-  description: "POSH JEWEL: jewellery, hair and wristwatches, chosen to finish the look.",
-  openGraph: { siteName: "POSH JEWEL", type: "website", locale: "en_GB" },
+  title: { default: "POSH JEWELS — Jewellery, Hair & Wristwatches", template: "%s · POSH JEWELS" },
+  description: "POSH JEWELS — Your Beauty, Our Pride. Jewellery, hair and wristwatches: elegance, beauty and luxury.",
+  openGraph: { siteName: "POSH JEWELS", type: "website", locale: "en_GB" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#090909",
+  themeColor: "#050404",
   viewportFit: "cover", // lets the bottom navigation respect the device safe area
 };
 

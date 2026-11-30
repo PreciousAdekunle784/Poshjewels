@@ -72,13 +72,13 @@ export function FilterControl({ resultCount }: { resultCount: number }) {
 
   const sheet = (
     <>
-      <div className="fade-in fixed inset-0 z-[74] bg-obsidian/35 lg:hidden" aria-hidden onClick={() => setOpen(false)} />
+      <div className="fade-in fixed inset-0 z-[74] bg-deep/70 lg:hidden" aria-hidden onClick={() => setOpen(false)} />
       <div
           ref={panel}
           id="filters"
           role="dialog"
           aria-label="Filters"
-          className="sheet-up fixed inset-x-0 bottom-0 z-[75] max-h-[85svh] overflow-y-auto bg-white px-5 pb-[calc(20px+env(safe-area-inset-bottom))] pt-5 lg:absolute lg:inset-x-auto lg:bottom-auto lg:right-0 lg:top-full lg:mt-2 lg:w-[320px] lg:border lg:border-line lg:p-6 lg:shadow-[0_18px_50px_-24px_rgba(9,9,9,0.35)]"
+          className="sheet-up fixed inset-x-0 bottom-0 z-[75] max-h-[85svh] overflow-y-auto bg-ground px-5 pb-[calc(20px+env(safe-area-inset-bottom))] pt-5 lg:absolute lg:inset-x-auto lg:bottom-auto lg:right-0 lg:top-full lg:mt-2 lg:w-[320px] lg:border lg:border-hairline lg:p-6 lg:shadow-[0_18px_50px_-24px_rgba(9,9,9,0.35)]"
         >
           <div className="flex items-center justify-between">
             <p className="caps text-[24px]">Filter</p>
@@ -87,9 +87,9 @@ export function FilterControl({ resultCount }: { resultCount: number }) {
             </button>
           </div>
 
-          <fieldset className="mt-5 border-t border-line pt-5">
+          <fieldset className="mt-5 border-t border-hairline pt-5">
             <legend className="sr-only">Availability</legend>
-            <p className="text-[13px] text-stone" aria-hidden>
+            <p className="text-[13px] text-muted" aria-hidden>
               Availability
             </p>
             <label className="mt-3 flex cursor-pointer items-center justify-between gap-4 text-[14.5px]">
@@ -97,13 +97,13 @@ export function FilterControl({ resultCount }: { resultCount: number }) {
               <input type="checkbox" checked={inStock} onChange={(e) => {
                   setInStock(e.target.checked);
                   update("availability", e.target.checked ? "in-stock" : null);
-                }} className="h-[18px] w-[18px] accent-obsidian" />
+                }} className="h-[18px] w-[18px] accent-gold" />
             </label>
           </fieldset>
 
-          <fieldset className="mt-6 border-t border-line pt-5">
+          <fieldset className="mt-6 border-t border-hairline pt-5">
             <legend className="sr-only">Price</legend>
-            <p className="text-[13px] text-stone" aria-hidden>
+            <p className="text-[13px] text-muted" aria-hidden>
               Price
             </p>
             <div className="mt-2 grid">
@@ -113,13 +113,13 @@ export function FilterControl({ resultCount }: { resultCount: number }) {
                   <input type="radio" name="price" value={value} checked={price === value || (!value && !(price in PRICE_BANDS))} onChange={() => {
                     setPrice(value);
                     update("price", value || null);
-                  }} className="h-[18px] w-[18px] accent-obsidian" />
+                  }} className="h-[18px] w-[18px] accent-gold" />
                 </label>
               ))}
             </div>
           </fieldset>
 
-          <div className="mt-6 flex gap-2 border-t border-line pt-5">
+          <div className="mt-6 flex gap-2 border-t border-hairline pt-5">
             <button type="button" onClick={clear} disabled={!activeCount} className="btn btn-outline flex-1 px-4">
               Clear
             </button>
@@ -136,7 +136,7 @@ export function FilterControl({ resultCount }: { resultCount: number }) {
       <button type="button" data-filter-toggle onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="filters" className="flex items-center gap-2 py-2 text-[13.5px]">
         <FilterIcon size={17} />
         Filter
-        {activeCount > 0 && <span className="price flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-obsidian px-1 text-[10.5px] text-ivory">{activeCount}</span>}
+        {activeCount > 0 && <span className="price flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-gold px-1 text-[10.5px] text-ground">{activeCount}</span>}
       </button>
 
       {open && (mobile ? createPortal(sheet, document.body) : sheet)}

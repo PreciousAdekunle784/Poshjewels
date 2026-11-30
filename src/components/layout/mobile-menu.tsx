@@ -29,16 +29,16 @@ export function MobileMenu({ open, onClose, departments }: { open: boolean; onCl
 
   return (
     <div className={`fixed inset-0 z-[60] ${open ? "" : "pointer-events-none"}`} aria-hidden={!open}>
-      <div className={`absolute inset-0 bg-obsidian/40 transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`} onClick={onClose} />
+      <div className={`absolute inset-0 bg-deep/70 transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`} onClick={onClose} />
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Menu"
         inert={!open}
-        className={`absolute inset-y-0 left-0 flex w-[88%] max-w-[400px] flex-col bg-white transition-transform duration-500 ease-[var(--ease-lux)] ${open ? "translate-x-0" : "-translate-x-full"}`}
+        className={`absolute inset-y-0 left-0 flex w-[88%] max-w-[400px] flex-col bg-ground transition-transform duration-500 ease-[var(--ease-lux)] ${open ? "translate-x-0" : "-translate-x-full"}`}
       >
-        <div className="flex h-[60px] shrink-0 items-center justify-between border-b border-line px-4">
-          <Logo className="text-[17px]" />
+        <div className="flex h-[60px] shrink-0 items-center justify-between border-b border-hairline px-4">
+          <Logo className="text-[15px]" markClassName="h-8 w-auto" />
           <button type="button" onClick={onClose} className="-mr-2 flex h-11 w-11 items-center justify-center" aria-label="Close menu">
             <CloseIcon size={22} />
           </button>
@@ -48,7 +48,7 @@ export function MobileMenu({ open, onClose, departments }: { open: boolean; onCl
             {departments.map((d) => {
               const isOpen = expanded === d.handle;
               return (
-                <li key={d.handle} className="border-b border-line">
+                <li key={d.handle} className="border-b border-hairline">
                   <button type="button" onClick={() => setExpanded(isOpen ? null : d.handle)} className="flex w-full items-center justify-between py-4 text-left" aria-expanded={isOpen}>
                     <span className="caps text-[26px]">{d.handle === "wristwatches" ? "Watches" : d.name}</span>
                     <PlusIcon size={18} className={`transition-transform duration-300 ${isOpen ? "rotate-45" : ""}`} />
@@ -92,7 +92,7 @@ export function MobileMenu({ open, onClose, departments }: { open: boolean; onCl
               </li>
             ))}
           </ul>
-          <p className="mt-6 border-t border-line pt-5 text-[13px] text-stone">
+          <p className="mt-6 border-t border-hairline pt-5 text-[13px] text-muted">
             {site.region.country} · {site.region.symbol} {site.region.currency}
           </p>
         </nav>

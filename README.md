@@ -1,6 +1,6 @@
-# POSH JEWEL — storefront
+# POSH JEWELS — storefront
 
-The storefront for POSH JEWEL: jewellery, hair and wristwatches, for the UK market (GBP).
+The storefront for POSH JEWELS (*Your Beauty, Our Pride*): jewellery, hair and wristwatches, for the UK market (GBP).
 
 Built with Next.js 16 (App Router), TypeScript and Tailwind CSS 4. No database in this phase. Product data comes through a provider interface, so the Medusa backend (PostgreSQL, Stripe) can be connected in the next phase without changing pages or components. No animation library is used: motion is plain CSS.
 
@@ -28,7 +28,7 @@ npm run typecheck
 - `src/lib/commerce/dev-data.ts` holds **development data, not real products**. Every product is flagged `isPlaceholder: true`. Its product page says it's a development sample, it is `noindex`, it's left out of the sitemap and it gets no product structured data. Names, prices, options, specifications and in-stock/sold-out states are illustrative. Stock quantities are never shown.
 - **Photography is temporary stock photography** from Unsplash, chosen to match each category. It doesn't show POSH JEWEL products, and a preview-store notice sits in the footer. Every image is listed in [`TEMP-PHOTOGRAPHY.md`](TEMP-PHOTOGRAPHY.md). Photos showing third-party brand names were rejected, so four watches still use marked placeholders that carry a shot brief.
 - To use brand photography, set `src` on the image asset (a file in `/public` or a host listed in `NEXT_PUBLIC_IMAGE_HOSTS`). `object-position` can be set per image with `position`. Images are always cropped with `object-fit: cover`, never stretched.
-- **Logo:** set `site.logo.src` (for example `/brand/logo.svg`) in `src/content/site.ts` to replace the typographic wordmark everywhere.
+- **Logo:** the RS monogram in `public/brand/logo-mark.png`, cut from the brand card the client supplied, sits with the gold POSH JEWELS wordmark (`components/ui/logo.tsx`). The site icons (`src/app/icon.png`, `apple-icon.png`) are made from it. **Replace these with the original vector logo when available:** the cut-out is a raster taken from a phone screenshot.
 
 ## Architecture
 
@@ -81,7 +81,11 @@ The Instagram gallery appears only once `site.instagram.handle` is set. All home
 
 ## Design system
 
-- **Colours:** obsidian `#090909`, charcoal `#171717`, champagne gold `#C6A45C`, warm ivory `#F5F1E8` and white, plus `stone` for secondary text and `line` for hairlines. Gold is an accent only (rules, the sale label, small dots, text on dark). There are no gradients or glows.
+- **Colours (from the client's brand guide):**
+  - Dark luxury theme: near-black grounds (`deep`, `ground`, `raised`, `smoke`) with warm cream text (`ink`, `muted`).
+  - The brand gold `#D4AF37` for primary buttons, accent words, section eyebrows, sale labels and rules; champagne (`#E8D4AE`) for the tagline.
+  - Every text pairing meets WCAG AAA contrast (7:1 or better).
+  - Tokens live in `src/app/globals.css`.
 - **Type:**
   - Campaign titles: Cormorant Garamond in capitals (`.caps`), with one italic accent word (write `*word*` in content).
   - Product names on product pages: Cormorant in sentence case (`.display`).

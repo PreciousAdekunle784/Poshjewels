@@ -10,7 +10,7 @@ export default async function WishlistPage() {
   return (
     <div className="container-lux pb-20 pt-8 lg:pt-14">
       <h1 className="caps t-campaign">Wishlist</h1>
-      <p className="mb-9 mt-2 text-stone">Saved on this device.</p>
+      <p className="mb-9 mt-2 text-muted">Saved on this device.</p>
       <WishlistView products={products} categoryNames={categoryNames} />
     </div>
   );

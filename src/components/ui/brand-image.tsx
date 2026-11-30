@@ -5,10 +5,10 @@ import type { ImageAsset, Tone } from "@/lib/commerce/types";
 import { isStock, stockLoader } from "@/lib/temp-photo";
 
 const TONES: Record<Tone, { bg: string; ink: string; rule: string }> = {
-  ivory: { bg: "#efe9dd", ink: "rgba(9,9,9,0.55)", rule: "rgba(198,164,92,0.55)" },
-  sand: { bg: "#e4dac6", ink: "rgba(9,9,9,0.55)", rule: "rgba(9,9,9,0.18)" },
-  charcoal: { bg: "#1d1c1a", ink: "rgba(245,241,232,0.62)", rule: "rgba(198,164,92,0.45)" },
-  obsidian: { bg: "#111110", ink: "rgba(245,241,232,0.62)", rule: "rgba(198,164,92,0.45)" },
+  ivory: { bg: "#1d1915", ink: "rgba(243,234,216,0.6)", rule: "rgba(212,175,55,0.4)" },
+  sand: { bg: "#221d17", ink: "rgba(243,234,216,0.6)", rule: "rgba(212,175,55,0.35)" },
+  charcoal: { bg: "#161310", ink: "rgba(243,234,216,0.6)", rule: "rgba(212,175,55,0.4)" },
+  obsidian: { bg: "#100e0c", ink: "rgba(243,234,216,0.6)", rule: "rgba(212,175,55,0.4)" },
 };
 
 /**

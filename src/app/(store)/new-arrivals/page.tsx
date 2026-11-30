@@ -3,7 +3,7 @@ import { commerce } from "@/lib/commerce";
 import { keepQuery, readFilters, readSort, type SearchParams } from "@/lib/params";
 import { CatalogView } from "@/components/catalog/catalog-view";
 
-export const metadata: Metadata = { title: "New arrivals", description: "The latest jewellery, hair and wristwatches at POSH JEWEL." };
+export const metadata: Metadata = { title: "New arrivals", description: "The latest jewellery, hair and wristwatches at POSH JEWELS." };
 
 export default async function NewArrivalsPage({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;

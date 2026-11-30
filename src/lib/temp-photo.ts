@@ -3,7 +3,7 @@ import type { ImageAsset } from "./commerce/types";
 /**
  * TEMPORARY stock photography from Unsplash (Unsplash Licence), chosen to match each category until
  * brand photography is supplied. Every use is listed in TEMP-PHOTOGRAPHY.md. These photographs do
- * not show POSH JEWEL products. Delete this helper once real assets replace them.
+ * not show POSH JEWELS products. Delete this helper once real assets replace them.
  */
 const UNSPLASH = "https://images.unsplash.com/photo-";
 

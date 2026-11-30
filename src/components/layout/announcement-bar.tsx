@@ -24,7 +24,7 @@ export function AnnouncementBar() {
   if (!messages.length) return null;
   const { region } = site;
   return (
-    <div className="bg-obsidian text-ivory" onPointerEnter={(e) => e.pointerType === "mouse" && setPaused(true)} onPointerLeave={(e) => e.pointerType === "mouse" && setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
+    <div role="region" aria-label="Announcements" className="border-b border-hairline bg-deep text-champagne" onPointerEnter={(e) => e.pointerType === "mouse" && setPaused(true)} onPointerLeave={(e) => e.pointerType === "mouse" && setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
       <div className="container-lux grid h-[34px] grid-cols-[1fr_auto_1fr] items-center text-[12px] tracking-[0.02em]">
         <span aria-hidden />
         <div className="relative h-[34px] w-[min(78vw,520px)] overflow-hidden" aria-live="off">
@@ -42,7 +42,7 @@ export function AnnouncementBar() {
             );
           })}
         </div>
-        <p className="hidden justify-self-end text-ivory/60 lg:block">
+        <p className="hidden justify-self-end text-ink/60 lg:block">
           {region.country} <span className="mx-1.5 text-gold/80">·</span> {region.symbol} {region.currency}
         </p>
       </div>

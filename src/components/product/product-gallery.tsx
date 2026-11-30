@@ -24,7 +24,7 @@ export function ProductGallery({ images, title }: { images: ImageAsset[]; title:
     <div className="relative">
       <ul ref={list} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto lg:grid lg:grid-cols-1 lg:gap-3 lg:overflow-visible" aria-label={`${title} images`}>
         {images.map((img, i) => (
-          <li key={i} data-index={i} className="relative aspect-[4/5] w-full shrink-0 snap-center overflow-hidden bg-ivory">
+          <li key={i} data-index={i} className="relative aspect-[4/5] w-full shrink-0 snap-center overflow-hidden bg-raised">
             <BrandImage asset={img} sizes="(min-width:1024px) 55vw, 100vw" priority={i === 0} className={i === 0 ? "hero-media" : ""} />
           </li>
         ))}
@@ -32,7 +32,7 @@ export function ProductGallery({ images, title }: { images: ImageAsset[]; title:
       {images.length > 1 && (
         <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center gap-1.5 lg:hidden" aria-hidden>
           {images.map((_, i) => (
-            <span key={i} className={`h-[3px] rounded-full transition-all duration-500 ${i === active ? "w-6 bg-white" : "w-3 bg-white/55"}`} />
+            <span key={i} className={`h-[3px] rounded-full transition-all duration-500 ${i === active ? "w-6 bg-ground" : "w-3 bg-ground/55"}`} />
           ))}
         </div>
       )}

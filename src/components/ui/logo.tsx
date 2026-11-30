@@ -2,13 +2,28 @@ import Image from "next/image";
 import { site } from "@/content/site";
 
 /**
- * The brand mark. Renders the official logo once `site.logo.src` is set (e.g. /brand/logo.svg);
- * until then, the typographic wordmark. `className` sizes the wordmark text.
+ * The brand lock-up from the brand guide: the RS monogram with the POSH JEWELS wordmark in gold.
+ * `layout="stack"` sets the name under the mark (as on the brand card); `"responsive"` stacks on
+ * phones and sits side by side from desktop up. `mark={false}` shows the wordmark alone.
  */
-export function Logo({ className = "", tone = "dark" }: { className?: string; tone?: "dark" | "light" }) {
-  const { logo } = site;
-  if (logo.src) {
-    return <Image src={logo.src} alt="POSH JEWEL" width={logo.width} height={logo.height} priority className={`h-auto w-auto max-h-8 ${tone === "light" ? "invert" : ""}`} />;
-  }
-  return <span className={`wordmark ${className}`}>Posh Jewel</span>;
+export function Logo({
+  className = "",
+  markClassName = "h-9 w-auto",
+  mark = true,
+  layout = "row",
+  tone = "gold",
+}: {
+  className?: string;
+  markClassName?: string;
+  mark?: boolean;
+  layout?: "row" | "stack" | "responsive";
+  tone?: "gold" | "ink";
+}) {
+  const wrap = layout === "stack" ? "flex-col gap-1" : layout === "responsive" ? "flex-col gap-1 lg:flex-row lg:gap-3" : "flex-row gap-2.5";
+  return (
+    <span className={`inline-flex items-center ${wrap}`}>
+      {mark && site.logo.mark && <Image src={site.logo.mark} alt="" width={site.logo.width} height={site.logo.height} priority className={markClassName} />}
+      <span className={`wordmark ${tone === "gold" ? "text-gold" : "text-ink"} ${className}`}>{site.name}</span>
+    </span>
+  );
 }

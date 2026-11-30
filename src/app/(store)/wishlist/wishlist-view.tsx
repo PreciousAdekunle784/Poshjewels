@@ -13,7 +13,7 @@ export function WishlistView({ products, categoryNames }: { products: Product[];
     return (
       <div className="py-12">
         <p className="caps text-[28px]">Nothing saved yet</p>
-        <p className="mt-2 text-stone">Tap the heart on any piece to keep it here.</p>
+        <p className="mt-2 text-muted">Tap the heart on any piece to keep it here.</p>
         <Link href="/new-arrivals" className="btn btn-dark mt-7">
           Shop new arrivals
         </Link>
@@ -21,9 +21,9 @@ export function WishlistView({ products, categoryNames }: { products: Product[];
     );
   }
   return (
-    <ul className="grid grid-cols-2 gap-x-3 gap-y-9 md:grid-cols-3 md:gap-x-5 xl:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-4 xl:grid-cols-4 xl:gap-5">
       {saved.map((p) => (
-        <li key={p.id}>
+        <li key={p.id} className="h-full">
           <ProductCard product={p} categoryName={categoryNames[p.id]} />
         </li>
       ))}

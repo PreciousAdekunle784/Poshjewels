@@ -12,10 +12,15 @@ import { stock } from "@/lib/temp-photo";
 export type Announcement = { text: string; href?: string };
 
 export const site = {
-  name: "POSH JEWEL",
+  name: "POSH JEWELS",
 
-  /** Official logo. Add `src` (e.g. "/brand/logo.svg") with its intrinsic size to replace the typographic wordmark. */
-  logo: { src: "", width: 160, height: 32 } as { src: string; width: number; height: number },
+  /**
+   * Brand mark: the RS monogram from the brand card (public/brand/logo-mark.png, cut from the card
+   * supplied by the client). Replace with a vector original (SVG) when available, keeping the size ratio.
+   */
+  logo: { mark: "/brand/logo-mark.png", width: 169, height: 186 },
+  /** Brand tagline from the brand guide. */
+  tagline: "Your Beauty, Our Pride",
 
   /** Rotating messages in the announcement bar. Keep each short; links are optional. */
   /** Rotating messages in the announcement bar: practical shopping information only, no unconfirmed promises. */
@@ -31,12 +36,16 @@ export const site = {
    */
   region: { country: "United Kingdom", currency: "GBP", symbol: "£" },
 
+  /** Hero copy is the brand guide's own wording. */
   hero: {
-    eyebrow: "Jewellery · Hair · Watches",
-    headline: "Your style. *Your statement.*",
+    eyebrow: "Your Beauty, Our Pride",
+    headline: ["Elegance.", "Beauty.", "*Luxury.*"],
+    subline: "Discover your sparkle",
     copy: "The finishing touches that make every look unforgettable. Explore jewellery, hair and accessories selected for your individual style.",
-    primary: { label: "Shop collection", href: "/shop" },
-    secondary: { label: "Explore new in", href: "/new-arrivals" },
+    primary: { label: "Shop the collection", href: "/shop" },
+    secondary: { label: "Explore new in", short: "New in", href: "/new-arrivals" },
+    /** The brand guide's closing line, set as a strip beneath the hero. */
+    strapline: ["Timeless beauty", "Exceptional style"],
     image: stock("1633810542706-90e5ff7557be", "Model in black wearing a gold chain necklace and bracelet", 1600, 2000, "50% 30%"),
     mobileImage: stock("1633810542706-90e5ff7557be", "Model in black wearing a gold chain necklace and bracelet", 1200, 1500, "50% 20%"),
   },
@@ -71,18 +80,18 @@ export const site = {
 
   /** Brand editorial. Deliberately limited to what the brand does; no invented history or claims. */
   story: {
-    eyebrow: "Posh Jewel",
+    eyebrow: "Posh Jewels",
     headline: "It's all in the *details.*",
     body: "From the pieces you wear every day to the ones that make an entrance, find something that feels like you.",
     cta: { label: "Shop collection", href: "/shop" },
-    secondary: { label: "About Posh Jewel", href: "/about" },
+    secondary: { label: "About Posh Jewels", href: "/about" },
     image: stock("1620122303020-87ec826cf70d", "Black and white portrait with a sleek hairline", 1400, 1750, "50% 30%"),
     detail: stock("1631965004544-1762fc696476", "Gold pendants resting in an open palm", 900, 1125),
   },
 
   /** About page. Describes the approach only: no founding story or claims until the brand supplies them. */
   about: {
-    eyebrow: "About Posh Jewel",
+    eyebrow: "About Posh Jewels",
     headline: "Chosen to be *worn,* not kept for best.",
     body: "Every piece is selected for how it looks on, how it feels through the day and how it sits with everything else you wear. Jewellery, hair and watches, considered together.",
     image: stock("1590548784585-643d2b9f2925", "Fine gold necklaces layered over an olive top", 1400, 1750),
@@ -91,7 +100,7 @@ export const site = {
 
   /**
    * FAQ answers state only what is true today. REPLACE each answer with the confirmed policy
-   * (delivery destinations and times, returns, contact details) as soon as POSH JEWEL supplies it.
+   * (delivery destinations and times, returns, contact details) as soon as POSH JEWELS supplies it.
    */
   faq: [
     {
@@ -101,7 +110,7 @@ export const site = {
     },
     {
       q: "Where do you deliver?",
-      a: "POSH JEWEL is based in the United Kingdom and serves customers in the UK, Nigeria and internationally. Delivery destinations, options and costs will be confirmed on our Delivery page before checkout opens.",
+      a: "POSH JEWELS is based in the United Kingdom and serves customers in the UK, Nigeria and internationally. Delivery destinations, options and costs will be confirmed on our Delivery page before checkout opens.",
       link: { label: "Delivery information", href: "/delivery" },
     },
     {
@@ -139,7 +148,7 @@ export const site = {
   },
 
   footer: {
-    blurb: "Jewellery, hair and wristwatches, chosen to finish the look.",
+    blurb: "Jewellery, hair and wristwatches. Elegance, beauty and luxury, chosen to finish the look.",
     contact: { email: "", phone: "" }, // supplied by the brand
     /** Social profile URLs. Only those filled in are shown. */
     social: { instagram: "", tiktok: "", facebook: "" },

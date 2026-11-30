@@ -11,7 +11,7 @@ export function SortSelect() {
   const current = (params.get("sort") as SortKey) ?? "featured";
   return (
     <label className="relative flex items-center gap-2 text-[13.5px]">
-      <span className="text-stone">Sort</span>
+      <span className="text-muted">Sort</span>
       <select
         value={current in SORTS ? current : "featured"}
         onChange={(e) => {

@@ -74,8 +74,8 @@ export function PurchasePanel({ product }: { product: Product }) {
             {variant.compareAtPrice && (
               <>
                 <span className="sr-only">, was</span>
-                <s className="text-[16px] text-stone">{formatMoney(variant.compareAtPrice)}</s>
-                <span className="label-caps bg-gold px-2 py-1.5 text-obsidian">Save {formatMoney(variant.compareAtPrice.amount - variant.price.amount)}</span>
+                <s className="text-[16px] text-muted">{formatMoney(variant.compareAtPrice)}</s>
+                <span className="label-caps bg-gold px-2 py-1.5 text-ground">Save {formatMoney(variant.compareAtPrice.amount - variant.price.amount)}</span>
               </>
             )}
           </>
@@ -83,8 +83,8 @@ export function PurchasePanel({ product }: { product: Product }) {
           <>
             <span className="font-medium">{varies ? `From ${formatMoney(min)}` : formatMoney(min)}</span>
             <span className="sr-only">, was</span>
-            <s className="text-[16px] text-stone">{formatMoney(compareAt)}</s>
-            <span className="label-caps bg-gold px-2 py-1.5 text-obsidian">Sale</span>
+            <s className="text-[16px] text-muted">{formatMoney(compareAt)}</s>
+            <span className="label-caps bg-gold px-2 py-1.5 text-ground">Sale</span>
           </>
         ) : (
           <span>{varies ? `From ${formatMoney(min)}` : formatMoney(min)}</span>
@@ -92,15 +92,15 @@ export function PurchasePanel({ product }: { product: Product }) {
       </div>
 
       <p className="mt-3 flex items-center gap-2 text-[13.5px]" aria-live="polite">
-        <span className={`h-1.5 w-1.5 rounded-full ${status === "instock" ? "bg-gold" : "bg-stone/50"}`} aria-hidden />
+        <span className={`h-1.5 w-1.5 rounded-full ${status === "instock" ? "bg-gold" : "bg-muted/50"}`} aria-hidden />
         {status === "instock" ? "In stock" : status === "soldout" ? "Sold out" : "This combination is sold out"}
       </p>
 
       {product.options.map((o) => (
         <fieldset key={o.name} className="mt-7">
           <legend className="mb-3 flex w-full items-baseline gap-2.5">
-            <span className="eyebrow text-stone">{o.name}</span>
-            {selected[o.name] && <span className="text-[14px] text-obsidian">{selected[o.name]}</span>}
+            <span className="eyebrow text-muted">{o.name}</span>
+            {selected[o.name] && <span className="text-[14px] text-ink">{selected[o.name]}</span>}
           </legend>
           <div className="flex flex-wrap gap-2">
             {o.values.map((value) => {
@@ -113,7 +113,7 @@ export function PurchasePanel({ product }: { product: Product }) {
                   onClick={() => choose(o.name, value)}
                   aria-pressed={on}
                   aria-label={ok ? value : `${value}, sold out`}
-                  className={`min-h-11 min-w-12 border px-4 text-[14px] transition-[border-color,background-color,color] duration-300 ${on ? "border-obsidian bg-obsidian text-ivory" : "border-line hover:border-obsidian"} ${ok ? "" : "text-stone line-through decoration-stone/60"}`}
+                  className={`min-h-11 min-w-12 rounded-full border px-5 text-[14px] transition-[border-color,background-color,color] duration-300 ${on ? "border-ink bg-ink text-ground" : "border-hairline hover:border-ink"} ${ok ? "" : "text-muted line-through decoration-muted/60"}`}
                 >
                   {value}
                 </button>
@@ -124,14 +124,14 @@ export function PurchasePanel({ product }: { product: Product }) {
       ))}
 
       <div className="mt-8 flex gap-2">
-        <div className="flex h-[50px] items-center border border-line" role="group" aria-label="Quantity">
-          <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} disabled={quantity <= 1 || status !== "instock"} className="flex h-full w-11 items-center justify-center transition-colors hover:bg-ivory disabled:opacity-30" aria-label="Decrease quantity">
+        <div className="flex h-[50px] items-center rounded-full border border-hairline px-1" role="group" aria-label="Quantity">
+          <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} disabled={quantity <= 1 || status !== "instock"} className="flex h-full w-11 items-center justify-center transition-colors hover:bg-raised disabled:opacity-30" aria-label="Decrease quantity">
             <MinusIcon size={15} />
           </button>
           <span key={quantity} className="price pop inline-block w-8 text-center text-[15px]" aria-live="polite" aria-label={`Quantity ${quantity}`}>
             {quantity}
           </span>
-          <button type="button" onClick={() => setQuantity((q) => Math.min(MAX_QTY, q + 1))} disabled={quantity >= MAX_QTY || status !== "instock"} className="flex h-full w-11 items-center justify-center transition-colors hover:bg-ivory disabled:opacity-30" aria-label="Increase quantity">
+          <button type="button" onClick={() => setQuantity((q) => Math.min(MAX_QTY, q + 1))} disabled={quantity >= MAX_QTY || status !== "instock"} className="flex h-full w-11 items-center justify-center transition-colors hover:bg-raised disabled:opacity-30" aria-label="Increase quantity">
             <PlusIcon size={15} />
           </button>
         </div>
@@ -144,7 +144,7 @@ export function PurchasePanel({ product }: { product: Product }) {
             if (!saved) setPop((n) => n + 1);
             store.toggleWishlist(product.handle);
           }}
-          className="flex h-[50px] w-[50px] shrink-0 items-center justify-center border border-line transition-colors hover:border-obsidian"
+          className="flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-full border border-hairline transition-colors hover:border-ink"
           aria-pressed={saved}
           aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
         >
@@ -154,11 +154,11 @@ export function PurchasePanel({ product }: { product: Product }) {
         </button>
       </div>
       {error && (
-        <p className="mt-3 text-[13.5px] text-[#8a2f22]" role="alert">
+        <p className="mt-3 text-[13.5px] text-[#e8836f]" role="alert">
           {error}
         </p>
       )}
-      {status === "soldout" && <p className="mt-3 text-[13px] text-stone">Restock alerts are not available yet. Save it to your wishlist to find it again.</p>}
+      {status === "soldout" && <p className="mt-3 text-[13px] text-muted">Restock alerts are not available yet. Save it to your wishlist to find it again.</p>}
     </div>
   );
 }

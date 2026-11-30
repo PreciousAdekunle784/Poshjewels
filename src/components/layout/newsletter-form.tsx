@@ -27,7 +27,7 @@ export function NewsletterForm({ tone = "dark" }: { tone?: "dark" | "light" }) {
       }}
       className="w-full"
     >
-      <div className={`flex border-b ${onDark ? "border-ivory/40 focus-within:border-ivory" : "border-obsidian/40 focus-within:border-obsidian"}`}>
+      <div className={`flex border-b ${onDark ? "border-ink/40 focus-within:border-ink" : "border-ink/40 focus-within:border-ink"}`}>
         <label htmlFor={`nl-${tone}`} className="sr-only">
           Email address
         </label>
@@ -38,13 +38,13 @@ export function NewsletterForm({ tone = "dark" }: { tone?: "dark" | "light" }) {
           required
           autoComplete="email"
           placeholder="Your email address"
-          className={`h-12 min-w-0 flex-1 bg-transparent text-[16px] outline-none ${onDark ? "placeholder:text-ivory/50" : "placeholder:text-stone"}`}
+          className={`h-12 min-w-0 flex-1 bg-transparent text-[16px] outline-none ${onDark ? "placeholder:text-ink/50" : "placeholder:text-muted"}`}
         />
-        <button type="submit" disabled={pending} className={`shrink-0 pl-4 text-[14px] transition-colors disabled:opacity-50 ${onDark ? "text-gold hover:text-ivory" : "hover:text-stone"}`}>
+        <button type="submit" disabled={pending} className={`shrink-0 pl-4 text-[14px] transition-colors disabled:opacity-50 ${onDark ? "text-gold hover:text-ink" : "hover:text-muted"}`}>
           {pending ? "Sending…" : "Subscribe"}
         </button>
       </div>
-      <p role="status" className={`mt-3 min-h-[1.25rem] text-[13px] ${onDark ? "text-ivory/75" : "text-stone"}`}>
+      <p role="status" className={`mt-3 min-h-[1.25rem] text-[13px] ${onDark ? "text-ink/75" : "text-muted"}`}>
         {state?.message}
       </p>
     </form>

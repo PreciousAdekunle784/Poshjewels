@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { InfoPage, ToConfirm } from "@/components/ui/info-page";
 
-export const metadata: Metadata = { title: "Terms", description: "Terms of use for the POSH JEWEL website." };
+export const metadata: Metadata = { title: "Terms", description: "Terms of use for the POSH JEWELS website." };
 
 export default function TermsPage() {
   return (
@@ -12,7 +12,7 @@ export default function TermsPage() {
       </section>
       <section>
         <h2>Terms of sale</h2>
-        <ToConfirm>To be confirmed by POSH JEWEL before checkout opens, including pricing, payment, delivery, returns and cancellation terms.</ToConfirm>
+        <ToConfirm>To be confirmed by POSH JEWELS before checkout opens, including pricing, payment, delivery, returns and cancellation terms.</ToConfirm>
       </section>
     </InfoPage>
   );

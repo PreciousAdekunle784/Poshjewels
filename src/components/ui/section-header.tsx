@@ -22,7 +22,7 @@ export function SectionHeader({
   tone?: "dark" | "light";
   align?: "left" | "center";
 }) {
-  const muted = tone === "light" ? "text-gold" : "text-stone";
+  const muted = "text-gold";
   if (align === "center") {
     return (
       <div className="mb-8 text-center lg:mb-11">

@@ -10,7 +10,7 @@ export function ToastHost() {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--bottom-nav)+env(safe-area-inset-bottom)+12px)] z-[65] flex justify-center px-4 lg:bottom-6 lg:justify-start lg:px-6" role="status" aria-live="polite">
       {toast && (
-        <div key={toast.id} className="fade-up pointer-events-auto flex w-full max-w-[420px] items-center gap-4 bg-obsidian py-3 pl-4 pr-2 text-[13.5px] text-ivory shadow-[0_12px_40px_-12px_rgba(9,9,9,0.45)]">
+        <div key={toast.id} className="fade-up pointer-events-auto flex w-full max-w-[420px] items-center gap-4 border border-hairline bg-raised py-3 pl-4 pr-2 text-[13.5px] text-ink shadow-[0_12px_40px_-12px_rgba(9,9,9,0.45)]">
           <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-gold" aria-hidden />
           <span className="min-w-0 flex-1 leading-snug">{toast.message}</span>
           {toast.action === "bag" && (
@@ -23,7 +23,7 @@ export function ToastHost() {
               View
             </Link>
           )}
-          <button type="button" onClick={dismissToast} className="flex h-8 w-8 shrink-0 items-center justify-center text-ivory/70 hover:text-ivory" aria-label="Dismiss">
+          <button type="button" onClick={dismissToast} className="flex h-8 w-8 shrink-0 items-center justify-center text-ink/70 hover:text-ink" aria-label="Dismiss">
             <CloseIcon size={15} />
           </button>
         </div>

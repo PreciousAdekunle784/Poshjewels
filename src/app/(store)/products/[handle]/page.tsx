@@ -55,17 +55,17 @@ export default async function ProductPage({ params }: Props) {
     <div className="pb-16">
       {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />}
       <div className="container-lux pt-5 lg:pt-8">
-        <nav aria-label="Breadcrumb" className="text-[12.5px] text-stone">
+        <nav aria-label="Breadcrumb" className="text-[12.5px] text-muted">
           <ol className="flex flex-wrap items-center gap-2">
             <li>
-              <Link href="/" className="hover:text-obsidian">
+              <Link href="/" className="hover:text-ink">
                 Home
               </Link>
             </li>
             {dept && (
               <li className="flex items-center gap-2">
                 <span aria-hidden>/</span>
-                <Link href={`/shop/${dept.handle}`} className="hover:text-obsidian">
+                <Link href={`/shop/${dept.handle}`} className="hover:text-ink">
                   {dept.name}
                 </Link>
               </li>
@@ -73,7 +73,7 @@ export default async function ProductPage({ params }: Props) {
             {dept && cat && (
               <li className="flex items-center gap-2">
                 <span aria-hidden>/</span>
-                <Link href={`/shop/${dept.handle}/${cat.handle}`} className="hover:text-obsidian">
+                <Link href={`/shop/${dept.handle}/${cat.handle}`} className="hover:text-ink">
                   {cat.name}
                 </Link>
               </li>
@@ -89,15 +89,15 @@ export default async function ProductPage({ params }: Props) {
 
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-[132px]">
-            {cat && <p className="eyebrow text-stone">{cat.name}</p>}
+            {cat && <p className="eyebrow text-gold">{cat.name}</p>}
             <h1 className="display t-title mt-1">{product.title}</h1>
             <PurchasePanel product={product} />
             {product.isPlaceholder && (
-              <p className="mt-6 border-l-2 border-gold pl-3 text-[12.5px] leading-relaxed text-stone">
-                Development sample: the name, price, options and specification are placeholders, and the photograph is temporary stock photography. This is not a real POSH JEWEL product.
+              <p className="mt-6 border-l-2 border-gold pl-3 text-[12.5px] leading-relaxed text-muted">
+                Development sample: the name, price, options and specification are placeholders, and the photograph is temporary stock photography. This is not a real POSH JEWELS product.
               </p>
             )}
-            <div className="mt-8 border-t border-line">
+            <div className="mt-8 border-t border-hairline">
               <Accordion title="Description" open>
                 <p>{product.description}</p>
                 {product.details.length > 0 && (
@@ -110,11 +110,11 @@ export default async function ProductPage({ params }: Props) {
               </Accordion>
               {product.specs.length > 0 && (
                 <Accordion title="Specifications">
-                  <dl className="divide-y divide-line">
+                  <dl className="divide-y divide-hairline">
                     {product.specs.map((s) => (
                       <div key={s.label} className="grid grid-cols-[minmax(110px,40%)_1fr] gap-4 py-2.5">
-                        <dt className="text-stone">{s.label}</dt>
-                        <dd className="text-obsidian">{s.value}</dd>
+                        <dt className="text-muted">{s.label}</dt>
+                        <dd className="text-ink">{s.value}</dd>
                       </div>
                     ))}
                   </dl>
@@ -123,13 +123,13 @@ export default async function ProductPage({ params }: Props) {
               <Accordion title="Delivery & returns">
                 <p>Delivery options, costs and the returns policy will be confirmed when online ordering opens. Checkout isn&rsquo;t open yet, so no orders are being taken.</p>
                 <p className="mt-3">
-                  <Link href="/delivery" className="text-obsidian underline underline-offset-4">
+                  <Link href="/delivery" className="text-ink underline underline-offset-4">
                     Delivery
                   </Link>
                   <span className="mx-2" aria-hidden>
                     ·
                   </span>
-                  <Link href="/returns" className="text-obsidian underline underline-offset-4">
+                  <Link href="/returns" className="text-ink underline underline-offset-4">
                     Returns
                   </Link>
                 </p>
@@ -152,7 +152,7 @@ export default async function ProductPage({ params }: Props) {
 
 function Accordion({ title, open, children }: { title: string; open?: boolean; children: React.ReactNode }) {
   return (
-    <details open={open} className="accordion group border-b border-line">
+    <details open={open} className="accordion group border-b border-hairline">
       <summary className="flex cursor-pointer list-none items-center justify-between py-4 text-[11.5px] font-medium uppercase tracking-[0.14em] [&::-webkit-details-marker]:hidden">
         {title}
         <span className="relative h-3 w-3" aria-hidden>
@@ -160,7 +160,7 @@ function Accordion({ title, open, children }: { title: string; open?: boolean; c
           <span className="absolute left-1/2 top-0 h-3 w-px bg-current transition-transform duration-300 group-open:scale-y-0" />
         </span>
       </summary>
-      <div className="pb-5 text-[14.5px] leading-relaxed text-stone">{children}</div>
+      <div className="pb-5 text-[14.5px] leading-relaxed text-muted">{children}</div>
     </details>
   );
 }
