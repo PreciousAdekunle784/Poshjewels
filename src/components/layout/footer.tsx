@@ -41,7 +41,13 @@ export function Footer({ departments }: { departments: NavDepartment[] }) {
     { href: social.tiktok, label: "TikTok" },
     { href: social.facebook, label: "Facebook" },
   ].filter((s) => s.href);
-  const shop: [string, string][] = [["/new-arrivals", "New arrivals"], ...departments.map((d): [string, string] => [`/shop/${d.handle}`, d.name]), ["/about", "About Posh Jewel"]];
+  const shop: [string, string][] = [
+    ["/new-arrivals", "New in"],
+    ...departments.map((d): [string, string] => [`/shop/${d.handle}`, d.handle === "wristwatches" ? "Watches" : d.name]),
+    ["/sale", "Sale"],
+    ["/shop", "Shop the collection"],
+    ["/about", "About Posh Jewel"],
+  ];
 
   return (
     <footer className="bg-obsidian text-ivory">
@@ -49,7 +55,7 @@ export function Footer({ departments }: { departments: NavDepartment[] }) {
       <div className="border-b border-ivory/10">
         <div className="container-lux grid items-end gap-8 py-14 lg:grid-cols-12 lg:py-20">
           <div className="lg:col-span-6">
-            <h2 className="display t-section">{site.newsletter.headline}</h2>
+            <h2 className="caps t-section">{site.newsletter.headline}</h2>
             <p className="mt-3 max-w-[42ch] text-ivory/65">{site.newsletter.copy}</p>
           </div>
           <div className="lg:col-span-5 lg:col-start-8">

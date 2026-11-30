@@ -12,7 +12,7 @@ export function WishlistView({ products, categoryNames }: { products: Product[];
   if (!saved.length) {
     return (
       <div className="py-12">
-        <p className="display text-[30px]">Nothing saved yet.</p>
+        <p className="caps text-[28px]">Nothing saved yet</p>
         <p className="mt-2 text-stone">Tap the heart on any piece to keep it here.</p>
         <Link href="/new-arrivals" className="btn btn-dark mt-7">
           Shop new arrivals

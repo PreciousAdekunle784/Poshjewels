@@ -9,7 +9,7 @@ export default function AccountPage() {
   return (
     <div className="container-lux grid gap-12 pb-20 pt-8 lg:grid-cols-12 lg:pt-14">
       <div className="lg:col-span-6">
-        <h1 className="display t-title">Your account</h1>
+        <h1 className="caps t-campaign">Your account</h1>
         <p className="mt-5 max-w-[46ch] leading-relaxed text-stone">
           Customer accounts open with the online store. You&rsquo;ll be able to sign in, track orders and manage your details here.
         </p>

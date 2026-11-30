@@ -9,6 +9,7 @@ function matches(p: Product, q: ProductQuery) {
   if (q.tag && !p.tags.includes(q.tag)) return false;
   if (q.excludeHandle && p.handle === q.excludeHandle) return false;
   if (q.inStock && !p.variants.some((v) => v.inStock)) return false;
+  if (q.onSale && !p.variants.some((v) => v.compareAtPrice)) return false;
   if (q.minPrice !== undefined && minPrice(p) < q.minPrice) return false;
   if (q.maxPrice !== undefined && minPrice(p) > q.maxPrice) return false;
   if (q.query) {

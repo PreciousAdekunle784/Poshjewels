@@ -104,6 +104,8 @@ export type ProductQuery = {
   sort?: SortKey;
   limit?: number;
   excludeHandle?: string;
+  /** Only products genuinely reduced (a variant has a compare-at price). */
+  onSale?: boolean;
   /** Only products with at least one variant in stock. */
   inStock?: boolean;
   /** Price bounds in pounds, inclusive, compared against the product's lowest price. */

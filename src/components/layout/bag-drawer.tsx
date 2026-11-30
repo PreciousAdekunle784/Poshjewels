@@ -43,7 +43,7 @@ export function BagDrawer() {
         className={`absolute inset-y-0 right-0 flex w-full max-w-[440px] flex-col bg-white transition-[transform,visibility] duration-500 ease-[var(--ease-lux)] ${bagOpen ? "visible translate-x-0" : "invisible translate-x-full"}`}
       >
         <div className="flex h-[60px] shrink-0 items-center justify-between border-b border-line px-5 lg:h-[76px]">
-          <p className="display text-[28px]">
+          <p className="caps text-[24px]">
             Your bag {store.bagCount > 0 && <span className="price ml-1 align-middle font-sans text-[13px] text-stone">{store.bagCount} {store.bagCount === 1 ? "item" : "items"}</span>}
           </p>
           <button type="button" onClick={closeBag} className="-mr-2 flex h-11 w-11 items-center justify-center" aria-label="Close bag">
@@ -52,7 +52,7 @@ export function BagDrawer() {
         </div>
         {store.bag.length === 0 ? (
           <div className="flex flex-1 flex-col items-start justify-center gap-5 px-5">
-            <p className="display text-[34px]">Your bag is empty.</p>
+            <p className="caps text-[30px]">Your bag is empty</p>
             <p className="text-stone">Start with something new this season.</p>
             <Link href="/new-arrivals" className="btn btn-dark">
               Shop new arrivals

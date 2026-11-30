@@ -5,7 +5,7 @@ import { commerce } from "@/lib/commerce";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { PurchasePanel } from "@/components/product/purchase-panel";
 import { ProductGrid } from "@/components/product/product-grid";
-import { SectionHeader } from "@/components/ui/section-header";
+import { SectionHeader, ViewAll } from "@/components/ui/section-header";
 
 type Props = { params: Promise<{ handle: string }> };
 
@@ -88,7 +88,7 @@ export default async function ProductPage({ params }: Props) {
         </div>
 
         <div className="lg:col-span-5">
-          <div className="lg:sticky lg:top-[96px]">
+          <div className="lg:sticky lg:top-[132px]">
             {cat && <p className="eyebrow text-stone">{cat.name}</p>}
             <h1 className="display t-title mt-1">{product.title}</h1>
             <PurchasePanel product={product} />
@@ -141,8 +141,9 @@ export default async function ProductPage({ params }: Props) {
 
       {related.length > 0 && (
         <section className="container-lux mt-20 lg:mt-28" aria-labelledby="related">
-          <SectionHeader id="related" eyebrow="You may also like" title={`More ${dept?.name.toLowerCase() ?? "pieces"}`} href={dept ? `/shop/${dept.handle}` : undefined} />
+          <SectionHeader id="related" eyebrow="You may also like" title={`More ${dept?.handle === "wristwatches" ? "watches" : (dept?.name.toLowerCase() ?? "pieces")}`} align="center" />
           <ProductGrid products={related} departments={departments} />
+          {dept && <ViewAll href={`/shop/${dept.handle}`} label={`Shop all ${dept.name.toLowerCase()}`} />}
         </section>
       )}
     </div>
@@ -151,8 +152,8 @@ export default async function ProductPage({ params }: Props) {
 
 function Accordion({ title, open, children }: { title: string; open?: boolean; children: React.ReactNode }) {
   return (
-    <details open={open} className="group border-b border-line">
-      <summary className="flex cursor-pointer list-none items-center justify-between py-4 text-[14.5px] [&::-webkit-details-marker]:hidden">
+    <details open={open} className="accordion group border-b border-line">
+      <summary className="flex cursor-pointer list-none items-center justify-between py-4 text-[11.5px] font-medium uppercase tracking-[0.14em] [&::-webkit-details-marker]:hidden">
         {title}
         <span className="relative h-3 w-3" aria-hidden>
           <span className="absolute left-0 top-1/2 h-px w-3 bg-current" />

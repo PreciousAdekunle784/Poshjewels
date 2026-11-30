@@ -33,6 +33,8 @@ export default async function CategoryPage({ params, searchParams }: Props) {
         { href: `/shop/${d.handle}`, label: d.name },
       ]}
       title={c.name}
+      eyebrow={d.name}
+      banner={c.image}
       description={c.description}
       chips={[{ href: `/shop/${d.handle}`, label: "All", active: false }, ...d.categories.map((x) => ({ href: `/shop/${d.handle}/${x.handle}`, label: x.name, active: x.handle === c.handle }))]}
       products={products}

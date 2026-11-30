@@ -13,7 +13,7 @@ export function MegaMenu({ department, onNavigate }: { department: NavDepartment
       <div className="container-lux grid grid-cols-12 gap-8 py-10">
         <div className="col-span-3">
           <p className="eyebrow text-stone">{department.tagline}</p>
-          <p className="display mt-2 text-[44px]">{department.name}</p>
+          <p className="caps mt-3 text-[38px]">{department.handle === "wristwatches" ? "Watches" : department.name}</p>
           <p className="mt-3 max-w-[30ch] text-[14px] leading-relaxed text-stone">{department.description}</p>
           <Link href={`/shop/${department.handle}`} onClick={onNavigate} className="link-arrow mt-6">
             Shop all {department.name.toLowerCase()} <ArrowIcon size={15} />

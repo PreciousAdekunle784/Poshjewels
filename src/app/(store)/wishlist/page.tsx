@@ -9,7 +9,7 @@ export default async function WishlistPage() {
   const categoryNames = Object.fromEntries(products.map((p) => [p.id, departments.find((d) => d.handle === p.department)?.categories.find((c) => c.handle === p.category)?.name]));
   return (
     <div className="container-lux pb-20 pt-8 lg:pt-14">
-      <h1 className="display t-title">Wishlist</h1>
+      <h1 className="caps t-campaign">Wishlist</h1>
       <p className="mb-9 mt-2 text-stone">Saved on this device.</p>
       <WishlistView products={products} categoryNames={categoryNames} />
     </div>

@@ -16,7 +16,7 @@ npm run typecheck
 
 | Works now | Not connected yet |
 | --- | --- |
-| Homepage, department and category pages with filters (availability, price) and sorting, new arrivals, product pages with multi-option variants and quantity, search (also matches specifications such as "body wave"), wishlist, bag (saved on the device), About, Contact, Delivery, Returns, Privacy, Terms, 404, sitemap and robots | **Checkout and payments.** The checkout button is visibly disabled with an explanation. There is no fake payment flow. |
+| Homepage, the whole collection (`/shop`), sale (`/sale`, only genuinely reduced products), department and category pages with campaign banners, filters (availability, price) and sorting, new arrivals, product pages with multi-option variants and quantity, search with filters and sorting (also matches specifications such as "body wave"), wishlist, bag (saved on the device), About, Contact, Delivery, Returns, Privacy, Terms, 404, sitemap and robots | **Checkout and payments.** The checkout button is visibly disabled with an explanation. There is no fake payment flow. |
 | Desktop mega-menus, mobile departments menu, fixed mobile bottom navigation (Home, Search, Cart, Profile) with live cart count and active state | **Customer accounts.** The Profile page says accounts open with the store. |
 | Newsletter form with validation (footer) | **Newsletter storage.** It only reports success when `NEWSLETTER_WEBHOOK_URL` is set; otherwise it says sign-ups aren't connected yet. |
 | Development catalogue (26 sample products) | **Real products, prices and photography.** See below. |
@@ -55,24 +55,38 @@ src/app/(store)/   pages; src/app/api/newsletter/ the newsletter endpoint; sitem
 
 ## Homepage art direction
 
-One shopping journey in three numbered chapters, each with its own composition and ground, so no layout repeats:
+Editorial campaign meets storefront, informed by the two references:
+- **HairsbyDinma:** category-led entry points, merchandised New in and Best sellers grids with visible add-to-cart, an editorial banner, and a two-column FAQ.
+- **Kemz Cuttings:** clear navigation, visible pricing with sale and availability states, filters and sorting, and mobile shopping. The site itself was offline (it serves a QShop "404"), so its principles were taken from the brief.
 
-1. **Hero:** the offer ("Jewellery · Hair · Wristwatches"), the headline and the main action, all in the first screen.
-   - Phones: the headline and button sit on the photograph, with a row of department links beneath.
-   - Desktop: the photograph at the left; at the right, an ivory panel with an index of the three departments.
-2. **01 Jewellery** on white: a category grid with necklaces featured.
-3. **New arrivals** on ivory.
-4. **02 Hair** on charcoal: the categories as an editorial index beside a portrait.
-5. **Best sellers** on white.
-6. **03 Wristwatches** on obsidian: women's and men's shopping paths.
-7. **Brand story** on ivory, then the footer.
+Section by section, each with its own composition and ground:
+1. **Announcement bar** (black): practical information only.
+2. **Header:**
+   - Menu and search, the centred wordmark, then account, wishlist and bag.
+   - A navigation row beneath: NEW IN · JEWELLERY · HAIR · WATCHES · SALE. On desktop the departments open mega-menus; on phones the row scrolls sideways under the header.
+3. **Hero campaign:**
+   - Desktop: the photograph on one half, and an ivory panel on the other with "Your style. Your statement." and two actions, *Shop collection* (`/shop`) and *Explore new in*.
+   - Phones: the headline and both actions sit on the photograph, inside the first screen.
+4. **Shop by category:** three tall campaign cards with live piece counts.
+5. **The Jewel Edit** (ivory) and **the Hair Edit** (charcoal, with texture shortcuts): mirrored editorial compositions.
+6. **New in** (white) and **best sellers** (ivory):
+   - Grids of 4 columns on desktop, 3 on tablets and 2 on phones, each with a "view all" button.
+   - Best sellers never repeat New in.
+   - Only photographed products appear.
+7. **It's all in the details** (obsidian): a portrait with a detail inset.
+8. **FAQ:** an exclusive accordion. Answers state only what is true today; see `site.faq`.
+9. **Footer:** newsletter, shop, customer care and legal links. Social links and payment methods appear once configured.
 
-The homepage rails show only photographed products. The Instagram gallery appears only once `site.instagram.handle` is set, and announcement messages state practical information only. Section copy lives in `site.departments` in `src/content/site.ts`.
+The Instagram gallery appears only once `site.instagram.handle` is set. All homepage copy lives in `src/content/site.ts`.
 
 ## Design system
 
 - **Colours:** obsidian `#090909`, charcoal `#171717`, champagne gold `#C6A45C`, warm ivory `#F5F1E8` and white, plus `stone` for secondary text and `line` for hairlines. Gold is an accent only (rules, the sale label, small dots, text on dark). There are no gradients or glows.
-- **Type:** Cormorant Garamond at regular weight for headlines, in sentence case with italics used selectively (write `*word*` in content). Eyebrows are small serif italics. DM Sans carries navigation, product names, prices (tabular figures), buttons and forms. Capitals are kept for the wordmark and tiny badges.
+- **Type:**
+  - Campaign titles: Cormorant Garamond in capitals (`.caps`), with one italic accent word (write `*word*` in content).
+  - Product names on product pages: Cormorant in sentence case (`.display`).
+  - Navigation, buttons, eyebrows and labels: DM Sans in small tracked capitals.
+  - Product names in grids, prices (tabular figures) and body copy: DM Sans in sentence case.
 - **Layout:** product grids are 2 columns on phones, 3 on tablets and 4 on desktop, with 4:5 images. The header compacts on scroll using a sticky offset and a transform, so nothing below it moves. On phones the bag drawer stops above the bottom navigation, and the filter sheet covers it, so checkout and filter controls are never obstructed.
 - **Motion** (CSS only; all of it is off with reduced motion):
   - The hero photograph settles in and the headline rises line by line.

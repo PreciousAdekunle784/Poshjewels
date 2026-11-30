@@ -21,7 +21,7 @@ export function Header({ departments }: { departments: NavDepartment[] }) {
   const sentinel = useRef<HTMLSpanElement>(null);
   const timer = useRef<number | undefined>(undefined);
 
-  // Hairline under the header once the page has scrolled (observer, not a scroll listener).
+  // A soft shadow under the sticky header once the page has scrolled (observer, not a scroll listener).
   useEffect(() => {
     const el = sentinel.current;
     if (!el) return;
@@ -56,100 +56,104 @@ export function Header({ departments }: { departments: NavDepartment[] }) {
 
   const active = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/"));
   const current = departments.find((d) => d.handle === open);
+  // The navigation row: New in, the departments (short labels), Sale.
+  const shortName = (d: NavDepartment) => (d.handle === "wristwatches" ? "Watches" : d.name);
+  const items: { href: string; label: string; dept?: NavDepartment }[] = [
+    { href: "/new-arrivals", label: "New in" },
+    ...departments.map((d) => ({ href: `/shop/${d.handle}`, label: shortName(d), dept: d })),
+    { href: "/sale", label: "Sale" },
+  ];
+  const icon = "flex h-11 w-11 items-center justify-center transition-colors hover:text-stone";
 
   return (
     <>
       <span ref={sentinel} className="block h-0" aria-hidden />
-      {/* Compact on scroll (desktop): the header is sticky at -16px, so 60px of its 76px stay in view, and the
-          row shifts down by half that with a transform. No height change, so nothing below it moves. */}
-      <header
-        className={`sticky top-0 z-40 border-b bg-white transition-[border-color,box-shadow] duration-300 lg:top-[-16px] ${scrolled || open ? "border-line" : "border-transparent"} ${scrolled && !open ? "lg:shadow-[0_8px_24px_-20px_rgba(9,9,9,0.35)]" : ""}`}
-        onMouseLeave={() => hover(null, 180)}
-      >
-        <div className={`container-lux grid h-[60px] grid-cols-[1fr_auto_1fr] items-center transition-transform duration-500 ease-[var(--ease-lux)] lg:h-[76px] ${scrolled ? "lg:translate-y-2" : ""}`}>
-          {/* Left: mobile menu button / desktop primary navigation */}
-          <div className="flex items-center">
-            {/* Phones: two controls each side of the wordmark, matched in size and spacing. */}
-            <button type="button" onClick={() => setMobileOpen(true)} className="-ml-2.5 flex h-11 w-11 items-center justify-center lg:hidden" aria-label="Open menu" aria-expanded={mobileOpen}>
+      <header className={`sticky top-0 z-40 border-b bg-white transition-[border-color,box-shadow] duration-300 ${scrolled || open ? "border-line" : "border-transparent lg:border-line"} ${scrolled && !open ? "shadow-[0_10px_24px_-22px_rgba(9,9,9,0.4)]" : ""}`} onMouseLeave={() => hover(null, 180)}>
+        {/* Row 1: menu and search · wordmark · account, wishlist and bag */}
+        <div className="container-lux grid h-14 grid-cols-[1fr_auto_1fr] items-center lg:h-[68px]">
+          <div className="-ml-2.5 flex items-center" onMouseEnter={() => hover(null, 80)}>
+            <button type="button" onClick={() => setMobileOpen(true)} className={icon} aria-label="Open menu" aria-expanded={mobileOpen}>
               <MenuIcon size={20} />
             </button>
-            <Link href="/search" className="flex h-11 w-11 items-center justify-center lg:hidden" aria-label="Search">
+            <Link href="/search" className={`${icon} lg:w-auto lg:gap-2.5 lg:px-2.5`} aria-label="Search">
               <SearchIcon size={20} />
+              <span className="nav-text hidden text-[11px] lg:inline" aria-hidden>
+                Search
+              </span>
             </Link>
-            <nav aria-label="Main" className="hidden lg:block">
-              <ul className="flex items-center gap-7">
-                <li>
-                  <Link href="/new-arrivals" className="nav-text link-line" aria-current={active("/new-arrivals") ? "page" : undefined} onMouseEnter={() => hover(null, 80)}>
-                    New arrivals
-                  </Link>
-                </li>
-                {departments.map((d) => (
-                  <li key={d.handle} onMouseEnter={() => hover(d.handle, 120)}>
-                    <span className="flex items-center gap-1">
-                      <Link href={`/shop/${d.handle}`} className="nav-text link-line" aria-current={active(`/shop/${d.handle}`) ? "page" : undefined}>
-                        {d.name}
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={() => setOpen(open === d.handle ? null : d.handle)}
-                        className="flex h-8 w-6 items-center justify-center text-stone hover:text-obsidian"
-                        aria-label={`${d.name} menu`}
-                        aria-expanded={open === d.handle}
-                      >
-                        <ChevronIcon size={14} className={`transition-transform duration-300 ${open === d.handle ? "rotate-180" : ""}`} />
-                      </button>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </nav>
           </div>
 
-          <Link href="/" className={`origin-center transition-transform duration-500 ease-[var(--ease-lux)] ${scrolled ? "lg:scale-[0.88]" : ""}`} aria-label="POSH JEWEL, home" onMouseEnter={() => hover(null, 80)}>
-            <Logo className="text-[16px] min-[380px]:text-[18px] sm:text-[21px] lg:text-[25px]" />
+          <Link href="/" className="justify-self-center" aria-label="POSH JEWEL, home" onMouseEnter={() => hover(null, 80)}>
+            <Logo className="text-[16px] min-[380px]:text-[18px] sm:text-[21px] lg:text-[26px]" />
           </Link>
 
-          {/* Right: secondary links and controls */}
-          <div className="flex items-center justify-end lg:gap-7">
-            <nav aria-label="Secondary" className="hidden lg:block" onMouseEnter={() => hover(null, 80)}>
-              <ul className="flex items-center gap-7">
-                <li>
-                  <Link href="/about" className="nav-text link-line" aria-current={active("/about") ? "page" : undefined}>
-                    About
-                  </Link>
-                </li>
-              </ul>
-            </nav>
-            <div className="flex items-center lg:gap-1">
-              <Link href="/search" className="hidden h-11 w-11 items-center justify-center lg:flex" aria-label="Search">
-                <SearchIcon size={20} />
-              </Link>
-              <Link href="/account" className="hidden h-11 w-11 items-center justify-center lg:flex" aria-label="Account">
-                <UserIcon size={20} />
-              </Link>
-              <Link href="/wishlist" className="relative flex h-11 w-11 items-center justify-center" aria-label={`Wishlist${store.wishlist.length ? `, ${store.wishlist.length} saved` : ""}`}>
-                <HeartIcon size={20} />
-                {store.ready && store.wishlist.length > 0 && <span className="absolute right-2.5 top-2.5 h-1.5 w-1.5 rounded-full bg-gold" aria-hidden />}
-              </Link>
-              <button type="button" onClick={store.openBag} className="relative -mr-2.5 flex h-11 w-11 items-center justify-center" aria-label={`Bag, ${store.bagCount} ${store.bagCount === 1 ? "item" : "items"}`}>
-                <BagIcon size={20} />
-                {store.ready && store.bagCount > 0 && (
-                  <span key={bump} className={`price absolute right-0.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-obsidian px-1 text-[10px] font-medium text-ivory ${bump ? "pop" : ""}`}>
-                    {store.bagCount}
-                  </span>
-                )}
-              </button>
-            </div>
+          <div className="-mr-2.5 flex items-center justify-end" onMouseEnter={() => hover(null, 80)}>
+            <Link href="/account" className={`${icon} hidden lg:flex`} aria-label="Account">
+              <UserIcon size={20} />
+            </Link>
+            <Link href="/wishlist" className={`${icon} relative`} aria-label={`Wishlist${store.wishlist.length ? `, ${store.wishlist.length} saved` : ""}`}>
+              <HeartIcon size={20} />
+              {store.ready && store.wishlist.length > 0 && <span className="absolute right-2.5 top-2.5 h-1.5 w-1.5 rounded-full bg-gold" aria-hidden />}
+            </Link>
+            <button type="button" onClick={store.openBag} className={`${icon} relative`} aria-label={`Bag, ${store.bagCount} ${store.bagCount === 1 ? "item" : "items"}`}>
+              <BagIcon size={20} />
+              {store.ready && store.bagCount > 0 && (
+                <span key={bump} className={`price absolute right-0.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-obsidian px-1 text-[10px] font-medium text-ivory ${bump ? "pop" : ""}`}>
+                  {store.bagCount}
+                </span>
+              )}
+            </button>
           </div>
         </div>
 
-        {/* Desktop mega-menu */}
+        {/* Row 2 (desktop): the navigation row, with mega-menus on the departments */}
+        <nav aria-label="Main" className="hidden border-t border-line lg:block">
+          <ul className="flex h-11 items-center justify-center gap-10">
+            {items.map((it) => (
+              <li key={it.href} className="flex h-full items-center" onMouseEnter={() => hover(it.dept?.handle ?? null, it.dept ? 120 : 80)}>
+                <Link
+                  href={it.href}
+                  className={`nav-text link-line`}
+                  aria-current={active(it.href) ? "page" : undefined}
+                >
+                  {it.label}
+                </Link>
+                {it.dept && (
+                  <button
+                    type="button"
+                    onClick={() => setOpen(open === it.dept!.handle ? null : it.dept!.handle)}
+                    className="ml-1 flex h-8 w-5 items-center justify-center text-stone hover:text-obsidian"
+                    aria-label={`${it.dept.name} menu`}
+                    aria-expanded={open === it.dept.handle}
+                  >
+                    <ChevronIcon size={12} className={`transition-transform duration-300 ${open === it.dept.handle ? "rotate-180" : ""}`} />
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </nav>
+
         {current && (
           <div className="absolute inset-x-0 top-full hidden lg:block" onMouseEnter={() => hover(current.handle, 0)}>
             <MegaMenu department={current} onNavigate={() => setOpen(null)} />
           </div>
         )}
       </header>
+
+      {/* Row 2 (phones and tablets): the same navigation as a sideways-scrolling row; it scrolls away with the page. */}
+      <nav aria-label="Shop" className="border-b border-line bg-white lg:hidden">
+        <ul className="no-scrollbar container-lux flex h-11 items-center justify-between gap-6 overflow-x-auto">
+          {items.map((it) => (
+            <li key={it.href} className="shrink-0">
+              <Link href={it.href} className={`nav-text block py-3 text-[11.5px] ${active(it.href) ? "border-b border-obsidian" : ""}`} aria-current={active(it.href) ? "page" : undefined}>
+                {it.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
       {current && <div className="fade-in fixed inset-0 top-0 z-30 hidden bg-obsidian/20 lg:block" onMouseEnter={() => hover(null, 120)} onClick={() => setOpen(null)} aria-hidden />}
 
       <MobileMenu open={mobileOpen} onClose={() => setMobileOpen(false)} departments={departments} />

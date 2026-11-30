@@ -22,6 +22,8 @@ export default async function DepartmentPage({ params, searchParams }: Props) {
     <CatalogView
       crumbs={[{ href: "/", label: "Home" }]}
       title={d.name}
+      eyebrow={d.tagline}
+      banner={d.image}
       description={d.description}
       chips={[{ href: `/shop/${d.handle}`, label: "All", active: true }, ...d.categories.map((c) => ({ href: `/shop/${d.handle}/${c.handle}`, label: c.name, active: false }))]}
       products={products}

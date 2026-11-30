@@ -81,7 +81,7 @@ export function FilterControl({ resultCount }: { resultCount: number }) {
           className="sheet-up fixed inset-x-0 bottom-0 z-[75] max-h-[85svh] overflow-y-auto bg-white px-5 pb-[calc(20px+env(safe-area-inset-bottom))] pt-5 lg:absolute lg:inset-x-auto lg:bottom-auto lg:right-0 lg:top-full lg:mt-2 lg:w-[320px] lg:border lg:border-line lg:p-6 lg:shadow-[0_18px_50px_-24px_rgba(9,9,9,0.35)]"
         >
           <div className="flex items-center justify-between">
-            <p className="display text-[26px]">Filter</p>
+            <p className="caps text-[24px]">Filter</p>
             <button type="button" onClick={() => setOpen(false)} className="-mr-2 flex h-10 w-10 items-center justify-center" aria-label="Close filters">
               <CloseIcon size={20} />
             </button>

@@ -1,38 +1,37 @@
 import { commerce } from "@/lib/commerce";
 import type { Product } from "@/lib/commerce/types";
-import { BrandStory, HairCollection, Hero, InstagramGallery, JewelleryCollection, NewArrivals, WatchCollection } from "@/components/home/sections";
-import { ProductRail } from "@/components/home/product-rail";
+import { DetailsEditorial, Faq, HairEdit, Hero, InstagramGallery, JewelEdit, ProductSection, ShopByCategory } from "@/components/home/sections";
 
-/** Homepage rails show only products that have photography; placeholders stay in the catalogue. */
+/** Homepage product sections show only photographed products; placeholders stay in the catalogue. */
 const photographed = (products: Product[]) => products.filter((p) => p.images[0]?.src);
 
 /**
- * Homepage: hero (offer + department index) → 01 jewellery → new arrivals → 02 hair → best sellers →
- * 03 wristwatches → brand story → Instagram (only once the account is confirmed). The announcement
- * bar, header and footer (with the newsletter) come from the store layout.
+ * Homepage, in the order of the brief: hero campaign · shop by category · the Jewel Edit ·
+ * the Hair Edit · new in · best sellers · it's all in the details · FAQ (· Instagram once the account
+ * is confirmed). The announcement bar, header and footer come from the store layout.
  */
 export default async function HomePage() {
-  const [departments, newArrivals, bestSellers] = await Promise.all([
+  const [departments, all, newIn, bestSellers] = await Promise.all([
     commerce.listDepartments(),
+    commerce.listProducts(),
     commerce.listProducts({ tag: "new", sort: "newest" }),
     commerce.listProducts({ tag: "bestseller" }),
   ]);
-  const categoryName = (p: Product) => departments.find((d) => d.handle === p.department)?.categories.find((c) => c.handle === p.category)?.name;
-  const best = photographed(bestSellers).slice(0, 10);
-  const dept = (handle: string) => departments.find((d) => d.handle === handle);
-  const jewellery = dept("jewellery");
-  const hair = dept("hair");
-  const watches = dept("wristwatches");
+  const counts = Object.fromEntries(departments.map((d) => [d.handle, all.filter((p) => p.department === d.handle).length]));
+  const newest = photographed(newIn).slice(0, 8);
+  // Best sellers never repeat what is already shown under New in.
+  const best = photographed(bestSellers).filter((p) => !newest.some((n) => n.id === p.id)).slice(0, 8);
 
   return (
     <>
-      <Hero departments={departments} />
-      {jewellery && <JewelleryCollection department={jewellery} departments={departments} />}
-      <NewArrivals products={photographed(newArrivals).slice(0, 8)} departments={departments} />
-      {hair && <HairCollection department={hair} departments={departments} />}
-      <ProductRail id="best-sellers" eyebrow="Most loved" title="Best sellers" products={best} categoryNames={Object.fromEntries(best.map((p) => [p.id, categoryName(p)]))} />
-      {watches && <WatchCollection department={watches} departments={departments} />}
-      <BrandStory />
+      <Hero />
+      <ShopByCategory departments={departments} counts={counts} />
+      <JewelEdit />
+      <HairEdit />
+      <ProductSection id="new-in" eyebrow="Just landed" title="New in" products={newest} departments={departments} viewAll={{ href: "/new-arrivals", label: "View all new in" }} />
+      <ProductSection id="best-sellers" eyebrow="Most loved" title="Best sellers" products={best} departments={departments} viewAll={{ href: "/shop", label: "Shop the collection" }} tone="ivory" badge="bestseller" />
+      <DetailsEditorial />
+      <Faq />
       <InstagramGallery />
     </>
   );

@@ -28,7 +28,7 @@ export function MobileMenu({ open, onClose, departments }: { open: boolean; onCl
   }, [open, onClose]);
 
   return (
-    <div className={`fixed inset-0 z-[60] lg:hidden ${open ? "" : "pointer-events-none"}`} aria-hidden={!open}>
+    <div className={`fixed inset-0 z-[60] ${open ? "" : "pointer-events-none"}`} aria-hidden={!open}>
       <div className={`absolute inset-0 bg-obsidian/40 transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`} onClick={onClose} />
       <div
         role="dialog"
@@ -50,7 +50,7 @@ export function MobileMenu({ open, onClose, departments }: { open: boolean; onCl
               return (
                 <li key={d.handle} className="border-b border-line">
                   <button type="button" onClick={() => setExpanded(isOpen ? null : d.handle)} className="flex w-full items-center justify-between py-4 text-left" aria-expanded={isOpen}>
-                    <span className="display text-[30px]">{d.name}</span>
+                    <span className="caps text-[26px]">{d.handle === "wristwatches" ? "Watches" : d.name}</span>
                     <PlusIcon size={18} className={`transition-transform duration-300 ${isOpen ? "rotate-45" : ""}`} />
                   </button>
                   {isOpen && (
@@ -78,7 +78,9 @@ export function MobileMenu({ open, onClose, departments }: { open: boolean; onCl
           </ul>
           <ul className="mt-6 grid gap-1">
             {[
-              ["/new-arrivals", "New arrivals"],
+              ["/new-arrivals", "New in"],
+              ["/shop", "Shop the collection"],
+              ["/sale", "Sale"],
               ["/about", "About"],
               ["/wishlist", "Wishlist"],
               ["/account", "Account"],

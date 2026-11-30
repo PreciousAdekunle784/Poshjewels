@@ -37,7 +37,7 @@ export function PurchasePanel({ product }: { product: Product }) {
   const variant: Variant | undefined = hasOptions ? product.variants.find((v) => product.options.every((o) => v.options[o.name] === selected[o.name])) : product.variants[0];
   const missing = product.options.filter((o) => !selected[o.name]);
   const productInStock = product.variants.some((v) => v.inStock);
-  const { min, varies } = priceRange(product);
+  const { min, varies, compareAt } = priceRange(product);
   const saved = store.ready && store.isWishlisted(product.handle);
 
   // A value is available if some in-stock variant has it, together with the other selected values.
@@ -67,7 +67,7 @@ export function PurchasePanel({ product }: { product: Product }) {
 
   return (
     <div>
-      <p className="price mt-4 flex items-baseline gap-3 text-[20px]">
+      <div className="price mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-[22px]">
         {variant ? (
           <>
             <span className={variant.compareAtPrice ? "font-medium" : ""}>{formatMoney(variant.price)}</span>
@@ -75,13 +75,21 @@ export function PurchasePanel({ product }: { product: Product }) {
               <>
                 <span className="sr-only">, was</span>
                 <s className="text-[16px] text-stone">{formatMoney(variant.compareAtPrice)}</s>
+                <span className="label-caps bg-gold px-2 py-1.5 text-obsidian">Save {formatMoney(variant.compareAtPrice.amount - variant.price.amount)}</span>
               </>
             )}
+          </>
+        ) : compareAt ? (
+          <>
+            <span className="font-medium">{varies ? `From ${formatMoney(min)}` : formatMoney(min)}</span>
+            <span className="sr-only">, was</span>
+            <s className="text-[16px] text-stone">{formatMoney(compareAt)}</s>
+            <span className="label-caps bg-gold px-2 py-1.5 text-obsidian">Sale</span>
           </>
         ) : (
           <span>{varies ? `From ${formatMoney(min)}` : formatMoney(min)}</span>
         )}
-      </p>
+      </div>
 
       <p className="mt-3 flex items-center gap-2 text-[13.5px]" aria-live="polite">
         <span className={`h-1.5 w-1.5 rounded-full ${status === "instock" ? "bg-gold" : "bg-stone/50"}`} aria-hidden />
@@ -90,11 +98,9 @@ export function PurchasePanel({ product }: { product: Product }) {
 
       {product.options.map((o) => (
         <fieldset key={o.name} className="mt-7">
-          <legend className="mb-3 flex w-full items-baseline justify-between text-[13px]">
-            <span className="text-stone">
-              {o.name}
-              {selected[o.name] && <span className="ml-2 text-obsidian">{selected[o.name]}</span>}
-            </span>
+          <legend className="mb-3 flex w-full items-baseline gap-2.5">
+            <span className="eyebrow text-stone">{o.name}</span>
+            {selected[o.name] && <span className="text-[14px] text-obsidian">{selected[o.name]}</span>}
           </legend>
           <div className="flex flex-wrap gap-2">
             {o.values.map((value) => {

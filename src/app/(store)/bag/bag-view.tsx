@@ -12,7 +12,7 @@ export function BagView() {
   if (store.bag.length === 0) {
     return (
       <div className="py-16">
-        <p className="display text-[32px]">Your bag is empty.</p>
+        <p className="caps text-[30px]">Your bag is empty</p>
         <Link href="/new-arrivals" className="btn btn-dark mt-7">
           Shop new arrivals
         </Link>
@@ -57,7 +57,7 @@ export function BagView() {
         ))}
       </ul>
       <aside className="h-fit bg-ivory p-6 lg:col-span-4">
-        <p className="display text-[26px]">Summary</p>
+        <p className="caps text-[22px]">Summary</p>
         <div className="mt-5 flex items-baseline justify-between">
           <span>Subtotal</span>
           <span className="price text-[18px]">{formatMoney(store.subtotal)}</span>

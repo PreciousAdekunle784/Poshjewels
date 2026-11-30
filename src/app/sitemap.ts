@@ -6,7 +6,7 @@ const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").r
 /** Public pages, departments, categories and real products. Development samples are left out. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [departments, products] = await Promise.all([commerce.listDepartments(), commerce.listProducts()]);
-  const pages = ["", "/new-arrivals", "/about", "/contact", "/delivery", "/returns", "/privacy", "/terms"];
+  const pages = ["", "/shop", "/sale", "/new-arrivals", "/about", "/contact", "/delivery", "/returns", "/privacy", "/terms"];
   return [
     ...pages.map((p) => ({ url: `${SITE_URL}${p}` })),
     ...departments.flatMap((d) => [{ url: `${SITE_URL}/shop/${d.handle}` }, ...d.categories.map((c) => ({ url: `${SITE_URL}/shop/${d.handle}/${c.handle}` }))]),
