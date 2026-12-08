@@ -22,12 +22,11 @@ export const site = {
   /** Brand tagline from the brand guide. */
   tagline: "Your Beauty, Our Pride",
 
-  /** Rotating messages in the announcement bar. Keep each short; links are optional. */
   /** Rotating messages in the announcement bar: practical shopping information only, no unconfirmed promises. */
   announcement: [
+    { text: "Quality & durability: the Posh Jewels promise", href: "/about#promise" },
+    { text: "New in: jewellery, watches and accessories", href: "/new-arrivals" },
     { text: "Checkout opens soon. Save your favourites", href: "/wishlist" },
-    { text: "New in: jewellery, hair and wristwatches", href: "/new-arrivals" },
-    { text: "Delivery and returns information", href: "/delivery" },
   ] as Announcement[],
 
   /**
@@ -36,16 +35,16 @@ export const site = {
    */
   region: { country: "United Kingdom", currency: "GBP", symbol: "£" },
 
-  /** Hero copy is the brand guide's own wording. */
+  /** Hero: the brand card's tagline, the brand document's watchword. */
   hero: {
     eyebrow: "Your Beauty, Our Pride",
-    headline: ["Elegance.", "Beauty.", "*Luxury.*"],
-    subline: "Discover your sparkle",
-    copy: "The finishing touches that make every look unforgettable. Explore jewellery, hair and accessories selected for your individual style.",
+    headline: ["Elegance,", "made to *last.*"],
+    subline: "Quality & Durability, always",
+    copy: "Exquisite jewellery, wristwatches and accessories, carefully selected for quality and chosen to be worn, loved and relied on, day after day.",
     primary: { label: "Shop the collection", href: "/shop" },
     secondary: { label: "Explore new in", short: "New in", href: "/new-arrivals" },
-    /** The brand guide's closing line, set as a strip beneath the hero. */
-    strapline: ["Timeless beauty", "Exceptional style"],
+    /** The three brand pillars, set as a strip beneath the hero. */
+    strapline: ["Quality", "Durability", "Love"],
     image: stock("1633810542706-90e5ff7557be", "Model in black wearing a gold chain necklace and bracelet", 1600, 2000, "50% 30%"),
     mobileImage: stock("1633810542706-90e5ff7557be", "Model in black wearing a gold chain necklace and bracelet", 1200, 1500, "50% 20%"),
   },
@@ -78,22 +77,61 @@ export const site = {
     },
   },
 
-  /** Brand editorial. Deliberately limited to what the brand does; no invented history or claims. */
-  story: {
-    eyebrow: "Posh Jewels",
-    headline: "It's all in the *details.*",
-    body: "From the pieces you wear every day to the ones that make an entrance, find something that feels like you.",
-    cta: { label: "Shop collection", href: "/shop" },
-    secondary: { label: "About Posh Jewels", href: "/about" },
-    image: stock("1620122303020-87ec826cf70d", "Black and white portrait with a sleek hairline", 1400, 1750, "50% 30%"),
-    detail: stock("1631965004544-1762fc696476", "Gold pendants resting in an open palm", 900, 1125),
+  /**
+   * BRAND IDENTITY, from the client's own brand document (handwritten notes, supplied Dec 2026).
+   * Everything here restates what the business says about itself: its age ("almost a decade"),
+   * what it sells, its watchword (quality & durability), its customer philosophy and its vision.
+   * No awards, certifications, customer numbers or guarantees: add them only once confirmed.
+   * The three pillars are Quality, Durability and Love.
+   */
+  brand: {
+    watchword: "Quality & Durability",
+    pillars: [
+      { title: "Quality", text: "Every piece is carefully selected to a high standard, from the materials to the finish, before it earns a place in our collection." },
+      { title: "Durability", text: "Accessories made from quality materials, chosen to be worn and relied on, and enjoyed long beyond the moment." },
+      { title: "Love", text: "Every customer is family. Every purchase carries a share of our love." },
+    ],
+    promise: {
+      eyebrow: "The Posh Jewels promise",
+      title: "Quality & *Durability*",
+      intro: "Two words have guided us from the very beginning, and they guide every piece we choose for you today.",
+      cta: { label: "Read our story", href: "/about" },
+    },
+    /** Why choose us: the brand's values, in the customer's terms. */
+    values: [
+      { title: "Quality, carefully chosen", text: "We hold every piece to a high standard before it reaches our collection, so what you receive is something we're proud of." },
+      { title: "Made to last", text: "We favour accessories you can enjoy and rely on over time, not pieces that fade after one occasion." },
+      { title: "Your everyday style", text: "From simple sets to statement watches, we exist to meet your daily fashion and accessory needs." },
+      { title: "We listen, and improve", text: "We never dismiss a complaint or criticism. Your feedback has made us better, and it always will." },
+    ],
+    family: {
+      eyebrow: "Our customer philosophy",
+      headline: "One big *family.*",
+      body: "To us, you're never just a customer. You're part of us. When you shop with Posh Jewels and wear our accessories, you carry a share of our love with you.",
+      note: "And like family, we listen. Every comment, compliment and criticism helps us become the best we can be.",
+      cta: { label: "Shop the collection", href: "/shop" },
+      secondary: { label: "Our story", href: "/about" },
+      image: stock("1620122303020-87ec826cf70d", "Black and white portrait with a sleek hairline", 1400, 1750, "50% 30%"),
+      detail: stock("1631965004544-1762fc696476", "Gold pendants resting in an open palm", 900, 1125),
+    },
+    vision: {
+      eyebrow: "Our vision",
+      headline: "A *household* name.",
+      body: "We'll keep improving what we do, maintaining our quality and building our brand, with one ambition in mind: to see Posh Jewels become a household name in fashion and accessories.",
+    },
   },
 
-  /** About page. Describes the approach only: no founding story or claims until the brand supplies them. */
+  /** About page ("Our story"): the client's account of the business, refined. */
   about: {
-    eyebrow: "About Posh Jewels",
-    headline: "Chosen to be *worn,* not kept for best.",
-    body: "Every piece is selected for how it looks on, how it feels through the day and how it sits with everything else you wear. Jewellery, hair and watches, considered together.",
+    eyebrow: "Our story",
+    headline: "Built on *quality,* for almost a decade.",
+    intro: "Posh Jewels is an online fashion and accessories store, created to serve everyone who loves fashion and glamour.",
+    story: [
+      "For almost a decade, we've been bringing exquisite jewellery, wristwatches and accessories to our customers: bangles, earrings, necklaces, anklets, wristbands, simple jewellery sets and watches, each one carefully selected and made from quality materials.",
+      "From the start, two words have been our watchword: quality and durability. They have kept us going in a fast-moving fashion industry, and they shape every decision we make, from the pieces we choose to the way we look after you.",
+      "Your satisfaction, and your everyday needs, are our first priority. We're still growing, still learning, and still raising the standard, one beautiful piece at a time.",
+    ],
+    quote: "Quality and durability have been our watchword from the very beginning.",
     image: stock("1590548784585-643d2b9f2925", "Fine gold necklaces layered over an olive top", 1400, 1750),
     detail: stock("1631965004544-1762fc696476", "Gold pendants resting in an open palm", 900, 1200),
   },
@@ -103,6 +141,11 @@ export const site = {
    * (delivery destinations and times, returns, contact details) as soon as POSH JEWELS supplies it.
    */
   faq: [
+    {
+      q: "What makes Posh Jewels different?",
+      a: "Quality and durability. For almost a decade they've been our watchword: every piece is carefully selected and made from quality materials, so you can enjoy it and rely on it long after you first wear it. And we treat every customer as family.",
+      link: { label: "Our story", href: "/about" },
+    },
     {
       q: "How do I place an order?",
       a: "Online checkout is opening soon. Until then, browse the collection and add pieces to your bag or wishlist: both are saved on this device, ready for when checkout opens.",
@@ -125,7 +168,7 @@ export const site = {
     },
     {
       q: "How can I contact customer support?",
-      a: "Visit our Contact page. Our email and phone details will be listed there, and in the footer, as soon as they're confirmed.",
+      a: "Visit our Contact page. Our email and phone details will be listed there, and in the footer, as soon as they're confirmed. We welcome every comment, including complaints and criticism: they help us improve.",
       link: { label: "Contact us", href: "/contact" },
     },
   ] as { q: string; a: string; link?: { label: string; href: string } }[],
@@ -148,7 +191,7 @@ export const site = {
   },
 
   footer: {
-    blurb: "Jewellery, hair and wristwatches. Elegance, beauty and luxury, chosen to finish the look.",
+    blurb: "Exquisite jewellery, wristwatches and accessories, chosen for quality and durability. Every customer is family.",
     contact: { email: "", phone: "" }, // supplied by the brand
     /** Social profile URLs. Only those filled in are shown. */
     social: { instagram: "", tiktok: "", facebook: "" },

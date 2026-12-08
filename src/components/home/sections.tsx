@@ -17,7 +17,8 @@ import { FaqList } from "./faq-list";
  *   hero (photograph | ivory panel) → shop by category (white, three tall cards) →
  *   the Jewel Edit (ivory: words, then photograph and detail) → the Hair Edit (charcoal: photographs,
  *   then words) → new in (white grid) → best sellers (ivory grid) → it's all in the details
- *   (obsidian: words, then portrait and detail) → FAQ (white) → footer (obsidian).
+ *   → one big family (customer philosophy) → FAQ → footer. The brand's watchword, Quality &
+ *   Durability, is stated in the hero and given its own section after the categories.
  */
 
 const line = (i: number) => ({ "--i": i }) as React.CSSProperties;
@@ -263,41 +264,6 @@ export function ProductSection({
           <ProductGrid products={products} departments={departments} badge={badge} />
         </div>
         <ViewAll href={viewAll.href} label={viewAll.label} />
-      </div>
-    </section>
-  );
-}
-
-/** H — Brand editorial, on obsidian: the words at the left, a portrait and a detail at the right. */
-export function DetailsEditorial() {
-  const { story } = site;
-  return (
-    <section className="bg-deep text-ink" aria-labelledby="details">
-      <div className="container-lux grid items-center gap-10 py-14 lg:grid-cols-12 lg:gap-8 lg:py-24">
-        <div className="reveal order-2 lg:order-1 lg:col-span-5">
-          <p className="eyebrow text-gold">{story.eyebrow}</p>
-          <h2 id="details" className="caps t-campaign mt-3">
-            <Emphasis text={story.headline} />
-          </h2>
-          <p className="mt-6 max-w-[38ch] text-[16px] leading-relaxed text-ink/70">{story.body}</p>
-          <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
-            <Link href={story.cta.href} className="btn btn-light">
-              {story.cta.label}
-              <ArrowIcon size={14} />
-            </Link>
-            <Link href={story.secondary.href} className="link-arrow text-ink">
-              {story.secondary.label} <ArrowIcon size={14} />
-            </Link>
-          </div>
-        </div>
-        <div className="relative order-1 lg:order-2 lg:col-span-6 lg:col-start-7">
-          <div className="reveal-media relative ml-auto aspect-[4/5] w-[86%] overflow-hidden bg-smoke lg:w-[80%]">
-            <BrandImage asset={story.image} sizes="(min-width:1024px) 40vw, 86vw" />
-          </div>
-          <div className="reveal-media absolute bottom-[-6%] left-0 aspect-[4/5] w-[38%] overflow-hidden bg-smoke outline outline-[6px] outline-deep lg:bottom-[8%] lg:w-[34%]">
-            <BrandImage asset={story.detail} sizes="(min-width:1024px) 16vw, 38vw" />
-          </div>
-        </div>
       </div>
     </section>
   );

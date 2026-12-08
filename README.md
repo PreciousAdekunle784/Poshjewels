@@ -53,6 +53,20 @@ src/app/(store)/   pages; src/app/api/newsletter/ the newsletter endpoint; sitem
 
 **Connecting Medusa (next phase):** add `src/lib/commerce/medusa.ts` implementing `CommerceProvider`, mapping Medusa products, options, variants (with their option values), prices and categories to the types in `types.ts`. Then select it with `COMMERCE_PROVIDER=medusa`. The bag in `components/state/store-state.tsx` moves to a server-side cart with the same hook API.
 
+## Brand identity
+
+From the client's handwritten brand document (December 2026). All brand copy lives in `site.brand` and `site.about` in `src/content/site.ts`, so it reads the same on every page.
+
+- **Positioning:** an online fashion and accessories store, created to serve people who love fashion and glamour, for almost a decade. It sells exquisite jewellery, wristwatches and accessories.
+- **Watchword:** **Quality & Durability**, supported by three pillars: Quality, Durability and Love (every customer is family; every purchase is a share of our love).
+- **Where it appears:**
+  - Hero ("Elegance, made to last.").
+  - The promise section on the homepage and on Our story.
+  - The promise panel on every product page.
+  - The announcement bar, the FAQ, the footer statement and the page metadata.
+- **Our story** (`/about`): story, promise, what we offer, why choose us (quality, made to last, everyday style, we listen and improve), customer philosophy ("One big family"), vision (a household name).
+- **No unsupported claims:** no awards, certifications, customer numbers, warranties or delivery promises. "Almost a decade" and "made from quality materials" are the client's own statements.
+
 ## Homepage art direction
 
 Editorial campaign meets storefront, informed by the two references:

@@ -1,13 +1,14 @@
 import { commerce } from "@/lib/commerce";
 import type { Product } from "@/lib/commerce/types";
-import { DetailsEditorial, Faq, HairEdit, Hero, InstagramGallery, JewelEdit, ProductSection, ShopByCategory } from "@/components/home/sections";
+import { Faq, HairEdit, Hero, InstagramGallery, JewelEdit, ProductSection, ShopByCategory } from "@/components/home/sections";
+import { BrandPromise, FamilyEditorial } from "@/components/brand/brand-sections";
 
 /** Homepage product sections show only photographed products; placeholders stay in the catalogue. */
 const photographed = (products: Product[]) => products.filter((p) => p.images[0]?.src);
 
 /**
- * Homepage, in the order of the brief: hero campaign · shop by category · the Jewel Edit ·
- * the Hair Edit · new in · best sellers · it's all in the details · FAQ (· Instagram once the account
+ * Homepage: hero (Quality & Durability) · shop by category · the Posh Jewels promise · the Jewel
+ * Edit · the Hair Edit · new in · best sellers · one big family · FAQ (· Instagram once the account
  * is confirmed). The announcement bar, header and footer come from the store layout.
  */
 export default async function HomePage() {
@@ -26,11 +27,12 @@ export default async function HomePage() {
     <>
       <Hero />
       <ShopByCategory departments={departments} counts={counts} />
+      <BrandPromise />
       <JewelEdit />
       <HairEdit />
       <ProductSection id="new-in" eyebrow="Just landed" title="New in" products={newest} departments={departments} viewAll={{ href: "/new-arrivals", label: "View all new in" }} />
       <ProductSection id="best-sellers" eyebrow="Most loved" title="Best sellers" products={best} departments={departments} viewAll={{ href: "/shop", label: "Shop the collection" }} tone="ivory" badge="bestseller" />
-      <DetailsEditorial />
+      <FamilyEditorial />
       <Faq />
       <InstagramGallery />
     </>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { commerce } from "@/lib/commerce";
 import { ProductGallery } from "@/components/product/product-gallery";
+import { PromiseNote } from "@/components/brand/brand-sections";
 import { PurchasePanel } from "@/components/product/purchase-panel";
 import { ProductGrid } from "@/components/product/product-grid";
 import { SectionHeader, ViewAll } from "@/components/ui/section-header";
@@ -92,6 +93,7 @@ export default async function ProductPage({ params }: Props) {
             {cat && <p className="eyebrow text-gold">{cat.name}</p>}
             <h1 className="display t-title mt-1">{product.title}</h1>
             <PurchasePanel product={product} />
+            <PromiseNote />
             {product.isPlaceholder && (
               <p className="mt-6 border-l-2 border-gold pl-3 text-[12.5px] leading-relaxed text-muted">
                 Development sample: the name, price, options and specification are placeholders, and the photograph is temporary stock photography. This is not a real POSH JEWELS product.

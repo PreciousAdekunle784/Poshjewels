@@ -46,7 +46,7 @@ export function Footer({ departments }: { departments: NavDepartment[] }) {
     ...departments.map((d): [string, string] => [`/shop/${d.handle}`, d.handle === "wristwatches" ? "Watches" : d.name]),
     ["/sale", "Sale"],
     ["/shop", "Shop the collection"],
-    ["/about", "About Posh Jewels"],
+    ["/about", "Our story"],
   ];
 
   return (

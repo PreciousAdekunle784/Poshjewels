@@ -20,8 +20,8 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "POSH JEWELS — Jewellery, Hair & Wristwatches", template: "%s · POSH JEWELS" },
-  description: "POSH JEWELS — Your Beauty, Our Pride. Jewellery, hair and wristwatches: elegance, beauty and luxury.",
+  title: { default: "POSH JEWELS — Jewellery, Watches & Accessories", template: "%s · POSH JEWELS" },
+  description: "POSH JEWELS: exquisite jewellery, wristwatches and accessories, built on quality and durability. Your Beauty, Our Pride.",
   openGraph: { siteName: "POSH JEWELS", type: "website", locale: "en_GB" },
 };
 

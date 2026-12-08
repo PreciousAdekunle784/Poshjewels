@@ -81,7 +81,7 @@ export function MobileMenu({ open, onClose, departments }: { open: boolean; onCl
               ["/new-arrivals", "New in"],
               ["/shop", "Shop the collection"],
               ["/sale", "Sale"],
-              ["/about", "About"],
+              ["/about", "Our story"],
               ["/wishlist", "Wishlist"],
               ["/account", "Account"],
             ].map(([href, label]) => (

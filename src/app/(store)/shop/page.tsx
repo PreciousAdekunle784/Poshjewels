@@ -15,7 +15,7 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
     <CatalogView
       crumbs={[{ href: "/", label: "Home" }]}
       title="The collection"
-      description="Every piece across jewellery, hair and wristwatches."
+      description="Every piece across jewellery, hair and wristwatches, each chosen for quality and durability."
       chips={[{ href: "/shop", label: "All", active: true }, ...departments.map((d) => ({ href: `/shop/${d.handle}`, label: d.name, active: false }))]}
       products={products}
       departments={departments}
