@@ -25,6 +25,7 @@ export function CatalogView({
   query = "",
   filtered = false,
   emptyMessage,
+  emptyAction = { href: "/shop", label: "Shop the collection" },
   children,
 }: {
   crumbs: Crumb[];
@@ -41,6 +42,8 @@ export function CatalogView({
   /** True when availability or price filters are applied (changes the empty state). */
   filtered?: boolean;
   emptyMessage?: { title: string; body: string };
+  /** Where the empty state sends shoppers next. */
+  emptyAction?: { href: string; label: string };
   /** Extra content under the title (e.g. the search box). */
   children?: React.ReactNode;
 }) {
@@ -148,8 +151,8 @@ export function CatalogView({
                   <p className="mx-auto mt-3 max-w-[48ch] text-muted">{emptyMessage?.body ?? "This category is being stocked. Explore the rest of the collection in the meantime."}</p>
                 </>
               )}
-              <Link href="/new-arrivals" className="btn btn-outline mt-8">
-                Explore new in
+              <Link href={filtered ? "/new-arrivals" : emptyAction.href} className="btn btn-outline mt-8">
+                {filtered ? "Explore new in" : emptyAction.label}
               </Link>
             </div>
           )}

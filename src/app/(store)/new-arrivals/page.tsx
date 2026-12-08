@@ -18,6 +18,7 @@ export default async function NewArrivalsPage({ searchParams }: { searchParams: 
       chips={[{ href: "/new-arrivals", label: "All", active: true }, ...departments.map((d) => ({ href: `/shop/${d.handle}`, label: d.name, active: false }))]}
       products={products}
       departments={departments}
+      emptyMessage={{ title: "New pieces are on their way", body: "Our latest jewellery, hair and watches will appear here as soon as they arrive." }}
       filtered={Boolean(filters.inStock || filters.minPrice !== undefined || filters.maxPrice !== undefined)}
     />
   );

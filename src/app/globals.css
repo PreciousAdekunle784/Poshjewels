@@ -19,6 +19,10 @@
   --color-gold: #d4af37;
   --color-gold-light: #e7c75e;
   --color-champagne: #e8d4ae;
+  /* Admin dashboard (light): page, hairline, gold for text on white (6:1 contrast) */
+  --color-adm: #faf8f4;
+  --color-adm-line: #e8e2d6;
+  --color-gold-deep: #7a5f12;
 
   --font-serif: var(--font-cormorant), "Cormorant", Georgia, serif;
   --font-sans: var(--font-dm-sans), "Helvetica Neue", Arial, sans-serif;
@@ -48,7 +52,7 @@
   }
   /* Keep the last content clear of the fixed bottom navigation on phones. */
   @media (max-width: 1023px) {
-    body {
+    body:has(nav[aria-label="Shortcuts"]) {
       padding-bottom: calc(var(--bottom-nav) + 1px + env(safe-area-inset-bottom)); /* +1px: the nav's top hairline */
     }
   }
@@ -469,4 +473,163 @@ details.accordion[open]::details-content {
   details.accordion::details-content {
     transition: none;
   }
+}
+
+/* ── Admin dashboard ── a light workspace: white surfaces, dark ink, gold accents.
+   In the components layer so Tailwind utilities (e.g. pl-10, w-20) can still adjust them. */
+@layer components {
+.admin-root {
+  color-scheme: light;
+  background: var(--color-adm);
+  color: #16130f;
+}
+.admin-root .grid > *,
+.admin-root main {
+  min-width: 0;
+}
+.admin-root :focus-visible {
+  outline: 2px solid var(--color-gold-deep);
+  outline-offset: 2px;
+}
+.admin-root ::selection {
+  background: #16130f;
+  color: #fff;
+}
+.adm-input {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  padding: 0.5rem 0.75rem;
+  background: #fff;
+  border: 1px solid #d9d2c4;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #16130f;
+  transition: border-color 150ms, box-shadow 150ms;
+}
+.adm-input:focus {
+  outline: none;
+  border-color: var(--color-gold-deep);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.25);
+}
+.adm-input:disabled {
+  background: #f3f0ea;
+  color: #6b645a;
+}
+textarea.adm-input {
+  min-height: 96px;
+  line-height: 1.5;
+}
+.adm-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #3b352d;
+}
+.adm-hint {
+  margin-top: 5px;
+  font-size: 12px;
+  color: #6b645a;
+}
+.adm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 38px;
+  padding: 0 1rem;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  transition: background-color 150ms, border-color 150ms, color 150ms, opacity 150ms;
+}
+.adm-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.adm-btn-primary {
+  background: #16130f;
+  color: #fff;
+}
+.adm-btn-primary:hover:not(:disabled) {
+  background: #2c261f;
+}
+.adm-btn-gold {
+  background: var(--color-gold);
+  color: #16130f;
+}
+.adm-btn-gold:hover:not(:disabled) {
+  background: var(--color-gold-light);
+}
+.adm-btn-secondary {
+  background: #fff;
+  border-color: #d9d2c4;
+  color: #16130f;
+}
+.adm-btn-secondary:hover:not(:disabled) {
+  border-color: #16130f;
+}
+.adm-btn-danger {
+  background: #fff;
+  border-color: #e9c3bb;
+  color: #a1281a;
+}
+.adm-btn-danger:hover:not(:disabled) {
+  background: #a1281a;
+  border-color: #a1281a;
+  color: #fff;
+}
+.adm-btn-sm {
+  min-height: 32px;
+  padding: 0 0.7rem;
+  font-size: 12.5px;
+}
+.adm-card {
+  background: #fff;
+  border: 1px solid var(--color-adm-line);
+  border-radius: 12px;
+}
+.adm-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13.5px;
+}
+.adm-table th {
+  position: sticky;
+  top: 0;
+  background: #fbfaf7;
+  text-align: left;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6b645a;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--color-adm-line);
+  white-space: nowrap;
+}
+.adm-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid #f0ebe1;
+  vertical-align: middle;
+}
+.adm-table tbody tr:hover td {
+  background: #fcfbf8;
+}
+.adm-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+}
+@keyframes adm-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.adm-in {
+  animation: adm-in 260ms ease-out both;
 }

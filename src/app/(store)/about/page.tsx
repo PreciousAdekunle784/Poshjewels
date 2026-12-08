@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { commerce } from "@/lib/commerce";
-import { site } from "@/content/site";
+import { getSite } from "@/lib/server/content";
 import { BrandImage } from "@/components/ui/brand-image";
 import { Emphasis } from "@/components/ui/section-header";
 import { ArrowIcon } from "@/components/ui/icons";
@@ -18,6 +18,7 @@ export const metadata: Metadata = {
  * the story · our promise · what we offer · why choose us · our customer philosophy · our vision.
  */
 export default async function AboutPage() {
+  const site = await getSite();
   const departments = await commerce.listDepartments();
   const { about } = site;
   return (

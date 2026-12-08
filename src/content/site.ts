@@ -26,7 +26,7 @@ export const site = {
   announcement: [
     { text: "Quality & durability: the Posh Jewels promise", href: "/about#promise" },
     { text: "New in: jewellery, watches and accessories", href: "/new-arrivals" },
-    { text: "Checkout opens soon. Save your favourites", href: "/wishlist" },
+    { text: "Every customer is family. Discover our story", href: "/about" },
   ] as Announcement[],
 
   /**
@@ -148,7 +148,7 @@ export const site = {
     },
     {
       q: "How do I place an order?",
-      a: "Online checkout is opening soon. Until then, browse the collection and add pieces to your bag or wishlist: both are saved on this device, ready for when checkout opens.",
+      a: "Add pieces to your bag and check out: enter your delivery details, choose a delivery option, apply any discount code and pay securely through Flutterwave (card, bank transfer and more). You'll get an order confirmation by email, and a link to follow your order.",
       link: { label: "Shop the collection", href: "/shop" },
     },
     {

@@ -11,8 +11,8 @@
  * branding were deliberately not used, so some slots remain marked placeholders with a shot brief.
  * Replace all of this with real data and brand photography from the commerce backend.
  */
-import type { Category, Department, ImageAsset, Product, ProductOption, ProductTag, Tone, Variant } from "./types";
-import { stock } from "../temp-photo";
+import type { Category, Department, ImageAsset, Product, ProductOption, ProductTag, Tone, Variant } from "../src/lib/commerce/types";
+import { stock } from "../src/lib/temp-photo";
 
 /** Marked placeholder carrying a shot brief, for slots with no suitable photograph yet. */
 const slot = (brief: string, tone: Tone, alt: string, width = 1600, height = 2000): ImageAsset => ({ brief, tone, alt, width, height });

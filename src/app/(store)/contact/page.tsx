@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { site } from "@/content/site";
+import { getSite } from "@/lib/server/content";
 import { InfoPage, ToConfirm } from "@/components/ui/info-page";
 
 export const metadata: Metadata = { title: "Contact", description: "Contact POSH JEWELS." };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const site = await getSite();
   const { email, phone } = site.footer.contact;
   const { social } = site.footer;
   const hasAny = email || phone || social.instagram;

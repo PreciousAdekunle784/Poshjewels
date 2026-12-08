@@ -62,10 +62,10 @@ export function BagView() {
           <span>Subtotal</span>
           <span className="price text-[18px]">{formatMoney(store.subtotal)}</span>
         </div>
-        <button type="button" disabled className="btn btn-dark mt-6 w-full">
-          Checkout — coming soon
-        </button>
-        <p className="mt-3 text-[12.5px] leading-relaxed text-muted">Online payment is being connected. Delivery and payment options will appear here when checkout opens. Your bag is saved on this device.</p>
+        <Link href="/checkout" className="btn btn-dark mt-6 w-full">
+          Checkout
+        </Link>
+        <p className="mt-3 text-[12.5px] leading-relaxed text-muted">Delivery options and discount codes are added at checkout.</p>
       </aside>
     </div>
   );

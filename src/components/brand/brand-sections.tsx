@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { site } from "@/content/site";
+import { site as staticSite } from "@/content/site";
+import { getSite } from "@/lib/server/content";
 import { BrandImage } from "@/components/ui/brand-image";
 import { ArrowIcon } from "@/components/ui/icons";
 import { Emphasis } from "@/components/ui/section-header";
@@ -15,11 +16,12 @@ const numeral = (i: number) => String(i + 1).padStart(2, "0");
 
 /** The RS monogram as a small seal above brand statements. */
 function Seal({ className = "h-12 w-auto" }: { className?: string }) {
-  return <Image src={site.logo.mark} alt="" width={site.logo.width} height={site.logo.height} className={className} />;
+  return <Image src={staticSite.logo.mark} alt="" width={staticSite.logo.width} height={staticSite.logo.height} className={className} />;
 }
 
 /** Our promise: Quality & Durability, then the three pillars. Raised ground, centred, gold rules. */
-export function BrandPromise({ id = "promise", withLink = true }: { id?: string; withLink?: boolean }) {
+export async function BrandPromise({ id = "promise", withLink = true }: { id?: string; withLink?: boolean }) {
+  const site = await getSite();
   const { promise, pillars } = site.brand;
   return (
     <section id={id} className="scroll-mt-32 border-y border-hairline bg-deep" aria-labelledby={`${id}-title`}>
@@ -55,7 +57,8 @@ export function BrandPromise({ id = "promise", withLink = true }: { id?: string;
 }
 
 /** Why choose us: the brand values as four numbered statements. */
-export function WhyChooseUs() {
+export async function WhyChooseUs() {
+  const site = await getSite();
   return (
     <section className="container-lux py-16 lg:py-24" aria-labelledby="why-us">
       <div className="reveal grid gap-6 lg:grid-cols-12 lg:items-end">
@@ -81,7 +84,8 @@ export function WhyChooseUs() {
 }
 
 /** Customer philosophy: one big family. Deep ground, words at the left, portrait and detail at the right. */
-export function FamilyEditorial({ showStoryLink = true }: { showStoryLink?: boolean }) {
+export async function FamilyEditorial({ showStoryLink = true }: { showStoryLink?: boolean }) {
+  const site = await getSite();
   const f = site.brand.family;
   return (
     <section className="bg-deep text-ink" aria-labelledby="family">
@@ -119,7 +123,8 @@ export function FamilyEditorial({ showStoryLink = true }: { showStoryLink?: bool
 }
 
 /** Vision: a centred closing statement under the monogram. */
-export function BrandVision() {
+export async function BrandVision() {
+  const site = await getSite();
   const v = site.brand.vision;
   return (
     <section className="border-t border-hairline bg-raised" aria-labelledby="vision">
@@ -140,7 +145,8 @@ export function BrandVision() {
 }
 
 /** Compact promise for product pages: the watchword and the three pillars in one quiet panel. */
-export function PromiseNote() {
+export async function PromiseNote() {
+  const site = await getSite();
   const { watchword, pillars } = site.brand;
   return (
     <aside className="mt-6 border border-hairline bg-raised p-5" aria-label="The Posh Jewels promise">

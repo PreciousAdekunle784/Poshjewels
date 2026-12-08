@@ -20,6 +20,8 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
       products={products}
       departments={departments}
       query={keepQuery(sp)}
+      emptyMessage={{ title: "The collection is being prepared", body: "New pieces are being added now. In the meantime, discover the story behind Posh Jewels." }}
+      emptyAction={{ href: "/about", label: "Discover our story" }}
       filtered={Boolean(filters.inStock || filters.minPrice !== undefined || filters.maxPrice !== undefined)}
     />
   );

@@ -8,7 +8,7 @@ import { BrandImage } from "@/components/ui/brand-image";
 import { CloseIcon, MinusIcon, PlusIcon } from "@/components/ui/icons";
 import { formatMoney } from "@/lib/format";
 
-/** Slide-in bag. Checkout is clearly marked as not yet available until payments are connected. */
+/** Slide-in bag. Checkout prices everything again on the server. */
 export function BagDrawer() {
   const store = useStore();
   const pathname = usePathname();
@@ -99,10 +99,10 @@ export function BagDrawer() {
                 <span className="text-[15px]">Subtotal</span>
                 <span className="price text-[18px]">{formatMoney(store.subtotal)}</span>
               </div>
-              <button type="button" disabled className="btn btn-dark mt-5 w-full">
-                Checkout — coming soon
-              </button>
-              <p className="mt-3 text-[12.5px] leading-relaxed text-muted">Online payment is being connected. Your bag is saved on this device until checkout opens.</p>
+              <Link href="/checkout" onClick={closeBag} className="btn btn-dark mt-5 w-full">
+                Checkout
+              </Link>
+              <p className="mt-3 text-[12.5px] leading-relaxed text-muted">Delivery and any discount code are added at checkout.</p>
               <Link href="/bag" className="mt-3 inline-block text-[13px] underline underline-offset-4">
                 View bag
               </Link>

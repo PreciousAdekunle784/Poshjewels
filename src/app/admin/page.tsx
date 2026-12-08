@@ -1,0 +1,8 @@
+import { redirect } from "next/navigation";
+import { getAdmin } from "@/lib/auth/session";
+import { homeFor } from "@/lib/auth/permissions";
+
+export default async function AdminIndex() {
+  const admin = await getAdmin();
+  redirect(admin ? homeFor(admin.role) : "/admin/login");
+}

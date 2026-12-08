@@ -10,7 +10,7 @@ import { MegaMenu } from "./mega-menu";
 import { MobileMenu } from "./mobile-menu";
 import type { NavDepartment } from "./nav-types";
 
-export function Header({ departments }: { departments: NavDepartment[] }) {
+export function Header({ departments, logoSrc }: { departments: NavDepartment[]; logoSrc?: string }) {
   const pathname = usePathname();
   const store = useStore();
   const [open, setOpen] = useState<string | null>(null);
@@ -84,7 +84,7 @@ export function Header({ departments }: { departments: NavDepartment[] }) {
           </div>
 
           <Link href="/" className="justify-self-center" aria-label="POSH JEWELS, home" onMouseEnter={() => hover(null, 80)}>
-            <Logo layout="responsive" className="text-[11px] min-[380px]:text-[12px] lg:text-[22px]" markClassName="h-7 w-auto lg:h-11" />
+            <Logo src={logoSrc} layout="responsive" className="text-[11px] min-[380px]:text-[12px] lg:text-[22px]" markClassName="h-7 w-auto lg:h-11" />
           </Link>
 
           <div className="-mr-2.5 flex items-center justify-end" onMouseEnter={() => hover(null, 80)}>
@@ -156,7 +156,7 @@ export function Header({ departments }: { departments: NavDepartment[] }) {
 
       {current && <div className="fade-in fixed inset-0 top-0 z-30 hidden bg-deep/60 lg:block" onMouseEnter={() => hover(null, 120)} onClick={() => setOpen(null)} aria-hidden />}
 
-      <MobileMenu open={mobileOpen} onClose={() => setMobileOpen(false)} departments={departments} />
+      <MobileMenu open={mobileOpen} onClose={() => setMobileOpen(false)} departments={departments} logoSrc={logoSrc} />
     </>
   );
 }

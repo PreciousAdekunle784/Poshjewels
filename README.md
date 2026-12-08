@@ -1,57 +1,187 @@
-# POSH JEWELS — storefront
+# POSH JEWELS: storefront and store administration
 
-The storefront for POSH JEWELS (*Your Beauty, Our Pride*): jewellery, hair and wristwatches, for the UK market (GBP).
+The online store for POSH JEWELS (*Your Beauty, Our Pride*): jewellery, hair and wristwatches, for the UK market (GBP). It also includes a private administration dashboard at `/admin` for running the shop.
 
-Built with Next.js 16 (App Router), TypeScript and Tailwind CSS 4. No database in this phase. Product data comes through a provider interface, so the Medusa backend (PostgreSQL, Stripe) can be connected in the next phase without changing pages or components. No animation library is used: motion is plain CSS.
+**Stack**
+- Next.js 16 (App Router), TypeScript and Tailwind CSS 4.
+- Postgres through Drizzle ORM: Neon in production, an embedded PGlite database locally.
+- Flutterwave for payments and Resend for email.
+- Vercel Blob for product images.
+- No animation library: motion is plain CSS.
 
 ```bash
 npm install
-cp .env.example .env
-npm run dev        # http://localhost:3000
-npm run build      # production build
+cp .env.example .env    # fill in what you have; everything is optional locally
+npm run dev             # migrates + seeds the local database, then http://localhost:3000
+npm run build           # migrates + seeds DATABASE_URL, then a production build
 npm run typecheck
 ```
 
-## What is real and what is not yet
+Database commands:
 
-| Works now | Not connected yet |
+| Command | What it does |
 | --- | --- |
-| Homepage, the whole collection (`/shop`), sale (`/sale`, only genuinely reduced products), department and category pages with campaign banners, filters (availability, price) and sorting, new arrivals, product pages with multi-option variants and quantity, search with filters and sorting (also matches specifications such as "body wave"), wishlist, bag (saved on the device), About, Contact, Delivery, Returns, Privacy, Terms, 404, sitemap and robots | **Checkout and payments.** The checkout button is visibly disabled with an explanation. There is no fake payment flow. |
-| Desktop mega-menus, mobile departments menu, fixed mobile bottom navigation (Home, Search, Cart, Profile) with live cart count and active state | **Customer accounts.** The Profile page says accounts open with the store. |
-| Newsletter form with validation (footer) | **Newsletter storage.** It only reports success when `NEWSLETTER_WEBHOOK_URL` is set; otherwise it says sign-ups aren't connected yet. |
-| Development catalogue (26 sample products) | **Real products, prices and photography.** See below. |
-| Region shown as United Kingdom · £ GBP | **Other countries and currencies.** The region is shown as text, not a selector, until the backend supports more than one. |
-| | **Delivery and returns policies, contact details, social links, payment methods.** Pages say "to be confirmed"; the footer hides anything not configured in `src/content/site.ts`. |
+| `npm run db:migrate` | Apply the migrations in `drizzle/`. |
+| `npm run db:generate` | Create a new migration after changing `src/db/schema.ts`. |
+| `npm run db:seed` | Create the departments and categories (only when there are none). |
+| `npm run db:seed -- --samples` | Also import the 26 development sample products (marked "Sample"). |
+| `npm run admin:create` | Create an administrator from the terminal; an alternative to `/admin/setup`. |
+
+## What works, and what needs credentials
+
+Everything below is built and tested end to end. Three parts depend on accounts only the business can open. Without them, the site says so honestly and never pretends.
+
+| Area | Status |
+| --- | --- |
+| Storefront | Catalogue, filters, search, product options, bag, wishlist, all content pages. Everything is read from the database. |
+| Checkout | Delivery address, delivery options from the admin's shipping zones, coupon codes and a server-calculated total. Stock is held for 30 minutes while the customer pays. |
+| **Payments** | **Needs `FLW_SECRET_KEY` and `FLW_SECRET_HASH`.** Until they are set, checkout says online payments aren't connected yet, and orders can't be placed. In local development, `PAYMENTS_SANDBOX=1` turns on a clearly labelled test page, which is ignored on a Vercel production deployment. |
+| **Order emails** | **Needs `RESEND_API_KEY` and `EMAIL_FROM`.** Without them, nothing is sent, and the admin shows each message as "not sent: email not set up". Delivery is never simulated. |
+| **Image uploads on Vercel** | **Needs `BLOB_READ_WRITE_TOKEN`.** Locally, files are stored in `.data/uploads`. |
+| Admin dashboard | All modules are listed below. |
+| Customer accounts | None. Each customer gets a private order page by link and email, and is recorded in the admin's customer list. |
+
+## Going live (Vercel + Neon + Flutterwave + Resend)
+
+1. **Database.**
+   - Create a Neon project, copy the *pooled* connection string, and set it as `DATABASE_URL` on Vercel for Production (and for Preview, ideally on a separate Neon branch).
+   - Each build applies the migrations and creates the departments and categories automatically.
+2. **First administrator.**
+   - Set `ADMIN_SETUP_TOKEN` to a long random value (`openssl rand -base64 32`) and deploy.
+   - Open `https://<your-domain>/admin/setup`, enter the token, and create the super admin account.
+   - The setup page closes permanently once an administrator exists. There are no default credentials.
+3. **Payments (Flutterwave, GBP).**
+   - In the Flutterwave dashboard, enable GBP collection.
+   - Copy the secret key into `FLW_SECRET_KEY`. Use the test key `FLWSECK_TEST-…` until you are ready to take real money.
+   - Under *Webhooks*, set the URL to `https://<your-domain>/api/webhooks/flutterwave`, choose a secret hash, and set the same value as `FLW_SECRET_HASH`.
+   - Admin → Settings → Payments shows whether payments are live, in test mode or off.
+4. **Email (Resend).**
+   - Verify your domain in Resend.
+   - Set `RESEND_API_KEY`, and set `EMAIL_FROM` (for example `POSH JEWELS <orders@yourdomain.co.uk>`).
+   - Optionally set `EMAIL_REPLY_TO`.
+   - Send a test from an email template in Admin → Settings → Notifications.
+5. **Images.** Connect a Vercel Blob store to the project, which sets `BLOB_READ_WRITE_TOKEN`.
+6. **Housekeeping.**
+   - Set `CRON_SECRET`. The daily job in `vercel.json` then releases stock held by abandoned checkouts. Stock is also released whenever a shopper reaches checkout, and checkout waits for any held stock first.
+   - Set `NEXT_PUBLIC_SITE_URL` to the live domain.
+7. **Before launch.**
+   - Add the real products in Admin → Products.
+   - Set up delivery zones and rates in Shipping, and fill in store details in Settings.
+   - Edit and publish website content.
+   - If sample products were imported, remove them with **Products → Delete all samples**.
+
+## Admin dashboard (`/admin`)
+
+**Access and security**
+- `/admin` is private. Signed-out visitors are sent to the sign-in page, and every admin page and action checks the session and the administrator's permissions on the server.
+- Admin pages are `noindex`, never cached and can't be framed.
+- Passwords are hashed with scrypt.
+- Sessions are random tokens, stored only as hashes, in an `HttpOnly`, `Secure`, `SameSite=Lax` cookie. They last 12 hours, or 30 days with "keep me signed in".
+- Sign-in pauses for 15 minutes after 5 failed attempts for one email or 20 from one address.
+- Password resets use single-use links that expire after an hour.
+- Every change an administrator makes is written to the audit log.
+
+**Roles**
+
+| Role | Access |
+| --- | --- |
+| Super admin | Everything, including administrators and settings. |
+| Store manager | Overview, products, inventory, orders, payments (viewing), customers, coupons, shipping, reviews and reports. No content, administrators, settings, refunds or manual payment reconciliation. |
+| Order manager | Orders and fulfilment only. |
+| Content manager | Website content, products and reviews. |
+
+**Modules**
+- **Overview:** revenue, orders, pending and completed orders, customers, products in stock, low stock and failed payments.
+  - Revenue chart: today, 7 or 30 days, or 12 months.
+  - Comparison with the previous period.
+  - Recent orders and payments, best sellers, latest customers and the low-stock list.
+- **Products:**
+  - Create, edit, duplicate, publish or unpublish, archive and delete.
+  - Option-based variants, each with its own price, sale price, SKU, stock and low-stock threshold.
+  - Several images, reordered with arrow buttons; the first is the main image.
+  - Merchandising flags and categories.
+  - Search, filters, sorting and bulk actions.
+  - Sales performance for each product.
+- **Inventory:**
+  - Stock levels and adjustments, with a reason recorded for each.
+  - A full history of stock movements.
+  - Stock is held at checkout and deducted exactly once when payment is verified, even if confirmations arrive twice at the same moment. It is never oversold.
+  - Restocking on cancellation or refund follows the policy set in Settings.
+- **Orders:**
+  - Filters, search and CSV export.
+  - Order detail with timeline and internal notes.
+  - Statuses: New → Processing → Ready for dispatch → Shipped (with carrier and tracking) → Delivered, or Cancelled. Refunded is a payment status.
+  - The customer is emailed when the order moves to processing, shipped, delivered or cancelled, and when a refund is issued.
+  - Printable invoice.
+- **Payments:**
+  - Every transaction, including failures, comes from Flutterwave and is verified with Flutterwave's API before an order is marked paid. Webhooks are signature-checked and processed only once.
+  - Full and partial refunds go through Flutterwave.
+  - Discrepancies (wrong amount or currency) are flagged, not accepted.
+  - Manual reconciliation, for example a bank transfer, needs the refund/reconcile permission, a reference and an explicit confirmation, and is audit-logged.
+- **Customers:** created from orders. Order history, lifetime value, internal notes and CSV export.
+- **Coupons:**
+  - Percentage, fixed amount or free delivery.
+  - Minimum spend, start and end dates, total and per-customer limits.
+  - Restricted to selected products or categories.
+  - Validated on the server at checkout and when the order is placed.
+- **Shipping:**
+  - Zones by country, Nigerian state and city; the most specific zone applies.
+  - Rates, free-delivery thresholds and delivery estimates.
+- **Website content:** announcement bar, hero, homepage sections, promise, Our story, FAQ and contact, each with draft and publish.
+- **Reviews:**
+  - Customers can review only products from a paid order of theirs, through the link on their order page. Those reviews are marked "verified purchase".
+  - Every review waits for moderation before it appears.
+- **Reports:** for any date range, with CSV export:
+  - Revenue trend, best-selling and slow-moving products, and performance by department.
+  - Coupon performance, new and repeat customers, and the payment success rate.
+- **Administrators:** add administrators with a temporary password, change roles, reset passwords, deactivate, and view the audit log. The last active super admin can't be removed.
+- **Settings:**
+  - Store details and logo.
+  - Payment status and methods. Secret keys are never shown.
+  - Notification recipients and alerts.
+  - Email templates, each with a test send.
+  - Stock-holding and restock policy.
+  - Your password and active sessions.
+- **Emails** (Resend):
+  - To customers: order placed, payment received, payment unsuccessful, processing, shipped, delivered, cancelled and refunded.
+  - Admin alerts for new orders and low stock.
+  - Password reset.
+  - The templates are branded and editable.
 
 ## Sample data and temporary photography
 
-- `src/lib/commerce/dev-data.ts` holds **development data, not real products**. Every product is flagged `isPlaceholder: true`. Its product page says it's a development sample, it is `noindex`, it's left out of the sitemap and it gets no product structured data. Names, prices, options, specifications and in-stock/sold-out states are illustrative. Stock quantities are never shown.
-- **Photography is temporary stock photography** from Unsplash, chosen to match each category. It doesn't show POSH JEWEL products, and a preview-store notice sits in the footer. Every image is listed in [`TEMP-PHOTOGRAPHY.md`](TEMP-PHOTOGRAPHY.md). Photos showing third-party brand names were rejected, so four watches still use marked placeholders that carry a shot brief.
-- To use brand photography, set `src` on the image asset (a file in `/public` or a host listed in `NEXT_PUBLIC_IMAGE_HOSTS`). `object-position` can be set per image with `position`. Images are always cropped with `object-fit: cover`, never stretched.
-- **Logo:** the RS monogram in `public/brand/logo-mark.png`, cut from the brand card the client supplied, sits with the gold POSH JEWELS wordmark (`components/ui/logo.tsx`). The site icons (`src/app/icon.png`, `apple-icon.png`) are made from it. **Replace these with the original vector logo when available:** the cut-out is a raster taken from a phone screenshot.
+- `scripts/sample-catalogue.ts` holds **development data, not real products**. It is imported only with `npm run db:seed -- --samples`.
+  - Every imported product is flagged "Sample" in the admin. On the storefront, its page says it is a development sample.
+  - Sample products are `noindex` and left out of the sitemap.
+  - A notice appears on the products page and in the store footer until the samples are removed.
+- **Photography is temporary stock photography** from Unsplash, for the department and category banners and the samples. It doesn't show POSH JEWELS products. Every image is listed in [`TEMP-PHOTOGRAPHY.md`](TEMP-PHOTOGRAPHY.md). Real product photos are uploaded in the admin.
+- **Logo:** the RS monogram in `public/brand/logo-mark.png`, cut from the brand card the client supplied, sits with the gold POSH JEWELS wordmark. A logo uploaded in Settings → Store replaces it. **Replace the default with the original vector logo when available.**
 
 ## Architecture
 
 ```
-src/lib/commerce/
-  types.ts         domain types (Product with options + variants + specs, Category, Department, Money in GBP) + CommerceProvider
-  index.ts         `commerce`: selects the provider from COMMERCE_PROVIDER
-  development.ts   provider serving the sample catalogue (filters: department, category, tag, query, in stock, price)
-  dev-data.ts      the sample catalogue
-src/lib/temp-photo.ts   temporary stock photos + their next/image loader (delete when replaced)
-src/lib/params.ts       sort/filter URL parameters
-src/content/site.ts     announcement, region, logo, homepage copy and imagery, footer settings
-src/components/
-  layout/   announcement bar, header, mega-menu, mobile menu, bottom nav, bag drawer, toast, footer, newsletter form
-  home/     homepage sections (hero with department index, jewellery/hair/watch chapters, new arrivals, brand story, Instagram), best-sellers rail
-  product/  product card, grid, gallery, purchase panel
-  catalog/  catalogue view, filter control, sort control, search box
-  ui/       BrandImage, Logo, icons, section header, info page
-  state/    bag, wishlist and toasts (client, localStorage)
-src/app/(store)/   pages; src/app/api/newsletter/ the newsletter endpoint; sitemap.ts, robots.ts
+drizzle/                  SQL migrations (generated from src/db/schema.ts)
+scripts/                  migrate, seed, create-admin, sample catalogue
+src/db/                   schema + client (Neon via pg, or PGlite locally)
+src/proxy.ts              guards /admin and /api/admin (no session → sign-in), noindex + no-store headers
+src/lib/auth/             password hashing, sessions, roles and permissions
+src/lib/server/           server-only domain logic
+  checkout.ts             quote + place order (validation, stock hold, coupon, payment link)
+  orders.ts               payment confirmation (idempotent), fulfilment, refunds, manual payments, notifications
+  inventory.ts            hold / release / commit / restock, adjustments, movement ledger
+  payments/               Flutterwave client and payment mode
+  email.ts                Resend + branded, editable templates + delivery log
+  analytics.ts            dashboard and report queries
+  content.ts              draft/publish website content over the defaults in src/content/site.ts
+  actions/                server actions for every admin module, each permission-checked and audit-logged
+src/lib/commerce/         storefront data provider (database.ts) behind the CommerceProvider interface
+src/app/(store)/          storefront, checkout, order pages
+src/app/admin/            sign-in, setup, password reset and the dashboard modules
+src/app/api/              Flutterwave webhook, cron job, admin uploads and CSV exports
+src/components/admin/     dashboard UI
 ```
 
-**Connecting Medusa (next phase):** add `src/lib/commerce/medusa.ts` implementing `CommerceProvider`, mapping Medusa products, options, variants (with their option values), prices and categories to the types in `types.ts`. Then select it with `COMMERCE_PROVIDER=medusa`. The bag in `components/state/store-state.tsx` moves to a server-side cart with the same hook API.
+**Money** is stored as integer pence. **Payments** are confirmed only by `confirmPayment()`, after verification with Flutterwave, from the return page, the webhook or the "check again" button. It locks the order row, so concurrent confirmations deduct stock once.
 
 ## Brand identity
 
@@ -116,8 +246,31 @@ The Instagram gallery appears only once `site.instagram.handle` is set. All home
 
 ## QA
 
-Phase 2 was checked against the production build at 1440px desktop and on an emulated iPhone 13:
-- every route returns 200 (and unknown routes 404);
-- filters, sorting, mega-menus, quick add, option combinations and sold-out states, quantity, bag, wishlist and toasts behave as expected;
-- on phones, the bottom navigation never covers bag or filter controls;
-- reduced-motion rendering is correct, and there's no horizontal overflow and no console errors.
+The admin release was tested end to end with Playwright against the **production build** (`npm run build` + `next start`). It started from an empty database, with payments in sandbox mode:
+
+- **First launch:**
+  - Setup is locked without `ADMIN_SETUP_TOKEN`; it rejects a wrong token and closes once the first super admin exists.
+  - With no products, the storefront shows honest empty states.
+- **Admin:**
+  - Every page renders.
+  - A product created with an uploaded image and variants goes live; price changes and unpublishing reflect on the website immediately.
+- **Checkout:**
+  - An admin-created delivery zone (most specific wins) and coupon apply at checkout, with server-calculated totals.
+  - The order appears in the dashboard at once, with stock held.
+  - Two simultaneous payment confirmations deduct stock exactly once.
+  - A declined payment or a cancelled unpaid order releases the hold, and a cancelled order can't be paid.
+- **After payment:**
+  - Shipping with tracking, partial and full refunds, and restock with stock history.
+  - Manual payment needs explicit confirmation and is audit-logged.
+- **Content, reviews and records:**
+  - Content drafts aren't live until published.
+  - Reviews come only from verified purchases and need approval.
+  - Customer records, dashboard revenue (net of refunds) and CSV exports.
+- **Roles and sign-in:**
+  - An order manager sees only Orders, with no refund or manual-payment controls, and is refused other pages and exports.
+  - Repeated failed sign-ins pause sign-in for 15 minutes, and logout ends the session.
+- **Storefront regression:** 70 checks at 1440px desktop and on an emulated iPhone 13.
+  - Navigation, filters, option combinations, sold-out states, bag, wishlist, FAQ, checkout links and the sitemap behave as expected.
+  - No console errors, and no horizontal overflow on any admin page at phone width.
+
+The real Flutterwave and Resend connections need the business's own keys, so they were not exercised; the code follows Flutterwave's v3 API and Resend's API.

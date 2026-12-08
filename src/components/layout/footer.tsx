@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { site } from "@/content/site";
+import { site as staticSite } from "@/content/site";
+import { getSite } from "@/lib/server/content";
+import { getSetting } from "@/lib/server/settings";
 import { Logo } from "@/components/ui/logo";
 import { InstagramIcon } from "@/components/ui/icons";
 import { NewsletterForm } from "./newsletter-form";
@@ -34,7 +36,9 @@ function Column({ title, links }: { title: string; links: [string, string][] }) 
   );
 }
 
-export function Footer({ departments }: { departments: NavDepartment[] }) {
+export async function Footer({ departments, notice }: { departments: NavDepartment[]; notice: string | null }) {
+  const site = await getSite();
+  const store = await getSetting("store");
   const { contact, social, payments } = site.footer;
   const socials = [
     { href: social.instagram, label: "Instagram" },
@@ -66,7 +70,7 @@ export function Footer({ departments }: { departments: NavDepartment[] }) {
 
       <div className="container-lux grid grid-cols-2 gap-x-6 gap-y-10 py-14 sm:grid-cols-3 lg:grid-cols-12 lg:py-16">
         <div className="col-span-2 sm:col-span-3 lg:col-span-4">
-          <Logo layout="stack" className="text-[18px]" markClassName="h-16 w-auto" />
+          <Logo src={store.logoUrl} layout="stack" className="text-[18px]" markClassName="h-16 w-auto" />
           <p className="mt-3 font-serif text-[19px] italic text-champagne">{site.tagline}</p>
           <p className="mt-5 max-w-[34ch] text-[14px] leading-relaxed text-ink/65">{site.footer.blurb}</p>
           {(contact.email || contact.phone) && (
@@ -114,7 +118,7 @@ export function Footer({ departments }: { departments: NavDepartment[] }) {
       <div className="container-lux flex flex-col gap-3 border-t border-ink/10 py-6 text-[12px] text-ink/45 lg:flex-row lg:items-center lg:justify-between">
         <p>© {new Date().getFullYear()} POSH JEWELS</p>
         {/* Honest preview notice while the development catalogue is in use. */}
-        {process.env.COMMERCE_PROVIDER !== "medusa" && <p>Preview store: products, prices and photography are temporary samples, and checkout is not yet open.</p>}
+        {notice && <p>{notice}</p>}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {payments.length > 0 && (
             <ul className="flex gap-2" aria-label="Accepted payment methods">

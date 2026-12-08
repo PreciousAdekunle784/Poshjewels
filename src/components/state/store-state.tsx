@@ -33,6 +33,8 @@ type StoreState = {
   addToBag: (line: Omit<BagLine, "quantity">, quantity?: number, opts?: { open?: boolean }) => void;
   setQuantity: (variantId: string, quantity: number) => void;
   removeFromBag: (variantId: string) => void;
+  /** Empties the bag (after a verified payment). */
+  clearBag: () => void;
   wishlist: string[];
   toggleWishlist: (handle: string) => void;
   isWishlisted: (handle: string) => boolean;
@@ -42,9 +44,9 @@ type StoreState = {
 };
 
 const Ctx = createContext<StoreState | null>(null);
-// v2: catalogue handles and variant ids changed with multi-option products.
-const BAG_KEY = "pj_bag_v2";
-const WISH_KEY = "pj_wishlist_v2";
+// v3: variant ids are now database ids.
+const BAG_KEY = "pj_bag_v3";
+const WISH_KEY = "pj_wishlist_v3";
 
 function load<T>(key: string, fallback: T): T {
   try {
@@ -108,6 +110,7 @@ export function StoreStateProvider({ children }: { children: React.ReactNode }) 
   const setQuantity = useCallback((variantId: string, quantity: number) => {
     setBag((prev) => prev.flatMap((l) => (l.variantId !== variantId ? [l] : quantity <= 0 ? [] : [{ ...l, quantity: Math.min(20, quantity) }])));
   }, []);
+  const clearBag = useCallback(() => setBag([]), []);
   const removeFromBag = useCallback((variantId: string) => setBag((prev) => prev.filter((l) => l.variantId !== variantId)), []);
   const toggleWishlist = useCallback(
     (handle: string) => {
@@ -130,6 +133,7 @@ export function StoreStateProvider({ children }: { children: React.ReactNode }) 
       addToBag,
       setQuantity,
       removeFromBag,
+      clearBag,
       wishlist,
       toggleWishlist,
       isWishlisted: (h: string) => wishlist.includes(h),
@@ -137,7 +141,7 @@ export function StoreStateProvider({ children }: { children: React.ReactNode }) 
       notify,
       dismissToast,
     }),
-    [ready, bag, bagOpen, openBag, closeBag, addToBag, setQuantity, removeFromBag, wishlist, toggleWishlist, toast, notify, dismissToast],
+    [ready, bag, bagOpen, openBag, closeBag, addToBag, setQuantity, removeFromBag, clearBag, wishlist, toggleWishlist, toast, notify, dismissToast],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Department, Product } from "@/lib/commerce/types";
-import { site } from "@/content/site";
+import { site as staticSite } from "@/content/site";
+import { getSite } from "@/lib/server/content";
 import { BrandImage } from "@/components/ui/brand-image";
 import { ArrowIcon, InstagramIcon } from "@/components/ui/icons";
 import { Emphasis, SectionHeader, ViewAll } from "@/components/ui/section-header";
@@ -29,7 +30,8 @@ const line = (i: number) => ({ "--i": i }) as React.CSSProperties;
  * ivory panel opposite. Phones: a portrait crop with the headline and both actions set on the
  * photograph (so they are in the first screen), the supporting copy beneath.
  */
-export function Hero() {
+export async function Hero() {
+  const site = await getSite();
   const { hero } = site;
   const headline = hero.headline.map((part, i) => (
     <span key={i} className="lg:block">
@@ -130,7 +132,7 @@ export function ShopByCategory({ departments, counts }: { departments: Departmen
                 <span className="absolute inset-x-0 bottom-0 h-[70%] bg-gradient-to-t from-deep/85 via-deep/35 to-transparent" aria-hidden />
               </span>
               <span className="absolute inset-x-0 bottom-0 flex flex-col items-start p-4 text-ink sm:p-6 lg:p-8">
-                <span className="text-[11px] tracking-[0.14em] text-ink/75 uppercase">{counts[d.handle] ?? 0} pieces</span>
+                {(counts[d.handle] ?? 0) > 0 && <span className="text-[11px] tracking-[0.14em] text-ink/75 uppercase">{counts[d.handle]} {counts[d.handle] === 1 ? "piece" : "pieces"}</span>}
                 <span className="caps mt-1.5 text-[26px] sm:text-[32px] lg:text-[40px]">{d.handle === "wristwatches" ? "Watches" : d.name}</span>
                 <span className="mt-3 inline-flex items-center gap-2 border-b border-ink/70 pb-1 text-[11px] font-medium uppercase tracking-[0.14em] transition-colors group-hover:border-ink">
                   Shop now <ArrowIcon size={13} className="transition-transform duration-500 group-hover:translate-x-1" />
@@ -145,7 +147,8 @@ export function ShopByCategory({ departments, counts }: { departments: Departmen
 }
 
 /** E1 — The Jewel Edit, on ivory: the words, then a campaign photograph with a close-up of the work. */
-export function JewelEdit() {
+export async function JewelEdit() {
+  const site = await getSite();
   const e = site.edits.jewel;
   return (
     <section className="bg-raised" aria-labelledby="jewel-edit">
@@ -189,7 +192,8 @@ export function JewelEdit() {
 }
 
 /** E2 — The Hair Edit, on charcoal: photographs first, then the words and texture shortcuts. */
-export function HairEdit() {
+export async function HairEdit() {
+  const site = await getSite();
   const e = site.edits.hair;
   return (
     <section className="bg-deep text-ink" aria-labelledby="hair-edit">
@@ -270,7 +274,8 @@ export function ProductSection({
 }
 
 /** I — Frequently asked questions: the heading and contact prompt at the left, the answers at the right. */
-export function Faq() {
+export async function Faq() {
+  const site = await getSite();
   return (
     <section className="container-lux py-14 lg:py-24" aria-labelledby="faq">
       <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
@@ -299,7 +304,8 @@ export function Faq() {
  * Instagram gallery: shown only once the account handle is confirmed in content/site.ts. Until then
  * the homepage has no Instagram section, rather than stock images presented as posts.
  */
-export function InstagramGallery() {
+export async function InstagramGallery() {
+  const site = await getSite();
   const { instagram } = site;
   const handle = instagram.handle;
   if (!handle) return null;

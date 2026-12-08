@@ -12,7 +12,7 @@ import type { NavDepartment } from "./nav-types";
  * Mobile departments sheet. Departments are large serif rows; tapping one opens its categories
  * as thumbnail rows, so the hierarchy reads at a glance. Closes with the X, the backdrop or Escape.
  */
-export function MobileMenu({ open, onClose, departments }: { open: boolean; onClose: () => void; departments: NavDepartment[] }) {
+export function MobileMenu({ open, onClose, departments, logoSrc }: { open: boolean; onClose: () => void; departments: NavDepartment[]; logoSrc?: string }) {
   const [expanded, setExpanded] = useState<string | null>(departments[0]?.handle ?? null);
 
   useEffect(() => {
@@ -38,7 +38,7 @@ export function MobileMenu({ open, onClose, departments }: { open: boolean; onCl
         className={`absolute inset-y-0 left-0 flex w-[88%] max-w-[400px] flex-col bg-ground transition-transform duration-500 ease-[var(--ease-lux)] ${open ? "translate-x-0" : "-translate-x-full"}`}
       >
         <div className="flex h-[60px] shrink-0 items-center justify-between border-b border-hairline px-4">
-          <Logo className="text-[15px]" markClassName="h-8 w-auto" />
+          <Logo src={logoSrc} className="text-[15px]" markClassName="h-8 w-auto" />
           <button type="button" onClick={onClose} className="-mr-2 flex h-11 w-11 items-center justify-center" aria-label="Close menu">
             <CloseIcon size={22} />
           </button>

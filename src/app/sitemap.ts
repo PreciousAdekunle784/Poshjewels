@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { commerce } from "@/lib/commerce";
 
+export const dynamic = "force-dynamic";
+
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
 /** Public pages, departments, categories and real products. Development samples are left out. */

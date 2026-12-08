@@ -12,17 +12,20 @@ export function Logo({
   mark = true,
   layout = "row",
   tone = "gold",
+  src,
 }: {
   className?: string;
   markClassName?: string;
   mark?: boolean;
   layout?: "row" | "stack" | "responsive";
   tone?: "gold" | "ink";
+  /** Logo mark from Settings; defaults to the brand mark. */
+  src?: string;
 }) {
   const wrap = layout === "stack" ? "flex-col gap-1" : layout === "responsive" ? "flex-col gap-1 lg:flex-row lg:gap-3" : "flex-row gap-2.5";
   return (
     <span className={`inline-flex items-center ${wrap}`}>
-      {mark && site.logo.mark && <Image src={site.logo.mark} alt="" width={site.logo.width} height={site.logo.height} priority className={markClassName} />}
+      {mark && (src || site.logo.mark) && <Image src={src || site.logo.mark} alt="" width={site.logo.width} height={site.logo.height} priority className={markClassName} />}
       <span className={`wordmark ${tone === "gold" ? "text-gold" : "text-ink"} ${className}`}>{site.name}</span>
     </span>
   );

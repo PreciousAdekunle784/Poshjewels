@@ -2,15 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { site } from "@/content/site";
+import { site, type Announcement } from "@/content/site";
 
 /**
- * Compact dark bar. Messages (from content/site.ts) rotate one at a time with a cross-fade, pause
+ * Compact dark bar. Messages (edited in Admin → Website Content) rotate one at a time with a cross-fade, pause
  * while a mouse rests on the bar or it has keyboard focus (touch taps don't pause it), and stay on the first message for visitors who prefer reduced motion.
  * The region is shown as plain text: there is only one market until the backend supports more.
  */
-export function AnnouncementBar() {
-  const messages = site.announcement;
+export function AnnouncementBar({ messages }: { messages: Announcement[] }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 

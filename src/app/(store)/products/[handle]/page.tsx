@@ -4,6 +4,9 @@ import { notFound } from "next/navigation";
 import { commerce } from "@/lib/commerce";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { PromiseNote } from "@/components/brand/brand-sections";
+import { ProductReviews } from "@/components/product/reviews";
+import { productReviewSummary } from "@/lib/server/actions/reviews";
+import { releaseExpired } from "@/lib/server/inventory";
 import { PurchasePanel } from "@/components/product/purchase-panel";
 import { ProductGrid } from "@/components/product/product-grid";
 import { SectionHeader, ViewAll } from "@/components/ui/section-header";
@@ -25,8 +28,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ProductPage({ params }: Props) {
+  await releaseExpired();
   const product = await commerce.getProduct((await params).handle);
   if (!product) notFound();
+  const reviewData = await productReviewSummary(Number(product.id));
   const [departments, related] = await Promise.all([
     commerce.listDepartments(),
     commerce.listProducts({ department: product.department, excludeHandle: product.handle, limit: 4 }),
@@ -43,6 +48,7 @@ export default async function ProductPage({ params }: Props) {
         name: product.title,
         description: product.description,
         image: product.images.filter((i) => i.src).map((i) => i.src),
+        ...(reviewData.count ? { aggregateRating: { "@type": "AggregateRating", ratingValue: reviewData.average!.toFixed(1), reviewCount: reviewData.count } } : {}),
         offers: product.variants.map((v) => ({
           "@type": "Offer",
           sku: v.sku,
@@ -140,6 +146,8 @@ export default async function ProductPage({ params }: Props) {
           </div>
         </div>
       </div>
+
+      <ProductReviews productId={Number(product.id)} reviews={reviewData.reviews} average={reviewData.average} />
 
       {related.length > 0 && (
         <section className="container-lux mt-20 lg:mt-28" aria-labelledby="related">
