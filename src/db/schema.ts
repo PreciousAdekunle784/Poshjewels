@@ -9,6 +9,7 @@
  */
 import { sql } from "drizzle-orm";
 import {
+  customType,
   boolean,
   check,
   index,
@@ -547,3 +548,20 @@ export const emailLog = pgTable(
   },
   (t) => [index("email_log_created_idx").on(t.createdAt), index("email_log_order_idx").on(t.orderId)],
 );
+
+const bytea = customType<{ data: Buffer; driverData: Buffer | Uint8Array }>({
+  dataType: () => "bytea",
+  fromDriver: (v) => Buffer.from(v),
+});
+
+/** Uploaded images (products, categories, logo, website content), served from /media/<id>.<ext>. */
+export const media = pgTable("media", {
+  id: text("id").primaryKey(),
+  contentType: text("content_type").notNull(),
+  data: bytea("data").notNull(),
+  width: integer("width"),
+  height: integer("height"),
+  bytes: integer("bytes").notNull(),
+  originalName: text("original_name"),
+  createdAt: createdAt(),
+});

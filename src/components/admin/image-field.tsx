@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { uploadImage } from "./upload";
 
 /** Single image picker: upload (or paste a URL), with preview. Writes the URL into a named input. */
 export function ImageField({ name, defaultValue, scope = "content", label = "Image" }: { name: string; defaultValue?: string | null; scope?: "content" | "products"; label?: string }) {
@@ -11,15 +12,12 @@ export function ImageField({ name, defaultValue, scope = "content", label = "Ima
     if (!file) return;
     setBusy(true);
     setError(null);
-    const fd = new FormData();
-    fd.append("file", file);
-    const res = await fetch(`/api/admin/uploads?scope=${scope}`, { method: "POST", body: fd });
-    const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+    const data = await uploadImage(file, scope);
     if (data.url) setUrl(data.url);
     else setError(data.error ?? "Upload failed.");
     setBusy(false);
   };
-  const preview = url && (url.includes("images.unsplash.com") ? `${url}?w=240&q=50&auto=format` : url);
+  const preview = url && (url.includes("images.unsplash.com") ? `${url}?w=240&q=50&auto=format` : url.startsWith("/media/") ? `${url}?w=256` : url);
   return (
     <div>
       <span className="adm-label">{label}</span>
@@ -33,7 +31,7 @@ export function ImageField({ name, defaultValue, scope = "content", label = "Ima
           <div className="flex gap-2">
             <label className={`adm-btn adm-btn-secondary adm-btn-sm cursor-pointer ${busy ? "pointer-events-none opacity-50" : ""}`}>
               {busy ? "Uploading…" : "Upload"}
-              <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" onChange={(e) => upload(e.target.files?.[0])} />
+              <input type="file" accept="image/*" className="sr-only" onChange={(e) => upload(e.target.files?.[0])} />
             </label>
             {url && <button type="button" className="adm-btn adm-btn-sm text-red-700" onClick={() => setUrl("")}>Remove</button>}
           </div>

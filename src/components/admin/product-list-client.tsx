@@ -61,7 +61,7 @@ export function ProductListClient({ rows }: { rows: ProductRow[] }) {
                   <Link href={`/admin/products/${r.id}`} className="flex items-center gap-3">
                     <span className="h-12 w-10 shrink-0 overflow-hidden rounded bg-neutral-100">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      {r.image && <img src={r.image.includes("images.unsplash.com") ? `${r.image}?w=80&q=50&auto=format` : r.image} alt="" className="h-full w-full object-cover" />}
+                      {r.image && <img src={r.image.includes("images.unsplash.com") ? `${r.image}?w=80&q=50&auto=format` : r.image.startsWith("/media/") ? `${r.image}?w=128` : r.image} alt="" className="h-full w-full object-cover" />}
                     </span>
                     <span>
                       <span className="block font-medium hover:underline">{r.title}</span>

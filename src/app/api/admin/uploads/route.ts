@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
   const file = form?.get("file");
   if (!(file instanceof File)) return NextResponse.json({ error: "No file received." }, { status: 400 });
   try {
-    const url = await storeImage(file, req.nextUrl.searchParams.get("scope") === "content" ? "content" : "products");
+    const url = await storeImage(file);
     await audit(admin.id, "media.upload", `Uploaded image ${file.name}`, { type: "media", id: url });
     return NextResponse.json({ url });
   } catch (e) {

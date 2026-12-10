@@ -5,11 +5,12 @@ import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
 import { PGlite } from "@electric-sql/pglite";
 import { Pool } from "pg";
 import * as schema from "../src/db/schema";
+import { databaseUrl, poolConfig } from "../src/db/pg-config.mjs";
 
 export async function openDb() {
-  const url = process.env.DATABASE_URL;
+  const url = databaseUrl();
   if (url) {
-    const pool = new Pool({ connectionString: url, max: 2 });
+    const pool = new Pool(poolConfig(url, 2));
     return { db: drizzlePg(pool, { schema }), close: () => pool.end() };
   }
   const dir = process.env.PGLITE_DIR ?? ".data/pglite";

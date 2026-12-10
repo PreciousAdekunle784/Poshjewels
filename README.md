@@ -4,9 +4,9 @@ The online store for POSH JEWELS (*Your Beauty, Our Pride*): jewellery, hair and
 
 **Stack**
 - Next.js 16 (App Router), TypeScript and Tailwind CSS 4.
-- Postgres through Drizzle ORM: Neon in production, an embedded PGlite database locally.
+- Postgres through Drizzle ORM: Supabase in production, an embedded PGlite database locally.
+- Product photos are stored in the same database, so there is no separate file storage to set up.
 - Flutterwave for payments and Resend for email.
-- Vercel Blob for product images.
 - No animation library: motion is plain CSS.
 
 ```bash
@@ -36,15 +36,21 @@ Everything below is built and tested end to end. Three parts depend on accounts 
 | Checkout | Delivery address, delivery options from the admin's shipping zones, coupon codes and a server-calculated total. Stock is held for 30 minutes while the customer pays. |
 | **Payments** | **Needs `FLW_SECRET_KEY` and `FLW_SECRET_HASH`.** Until they are set, checkout says online payments aren't connected yet, and orders can't be placed. In local development, `PAYMENTS_SANDBOX=1` turns on a clearly labelled test page, which is ignored on a Vercel production deployment. |
 | **Order emails** | **Needs `RESEND_API_KEY` and `EMAIL_FROM`.** Without them, nothing is sent, and the admin shows each message as "not sent: email not set up". Delivery is never simulated. |
-| **Image uploads on Vercel** | **Needs `BLOB_READ_WRITE_TOKEN`.** Locally, files are stored in `.data/uploads`. |
+| Photos | Uploaded in the admin and stored in the database. Photos straight from a phone are fine: large ones are shrunk in the browser before upload, turned the right way up, and saved as WebP (at most 2000px). The website serves each photo at the size the screen needs. |
 | Admin dashboard | All modules are listed below. |
 | Customer accounts | None. Each customer gets a private order page by link and email, and is recorded in the admin's customer list. |
 
-## Going live (Vercel + Neon + Flutterwave + Resend)
+## Going live (Vercel + Supabase + Flutterwave + Resend)
 
-1. **Database.**
-   - Create a Neon project, copy the *pooled* connection string, and set it as `DATABASE_URL` on Vercel for Production (and for Preview, ideally on a separate Neon branch).
-   - Each build applies the migrations and creates the departments and categories automatically.
+1. **Database (Supabase).**
+   - At [supabase.com](https://supabase.com), create a new project. Choose the **London** region (the website runs in London too), and keep the database password it asks you for.
+   - In the project, click **Connect**, open **Transaction pooler**, and copy the connection string. It starts with `postgresql://postgres.` and ends in `:6543/postgres`.
+   - Replace `[YOUR-PASSWORD]` in it with your database password (forgotten it? Project Settings → Database → Reset database password).
+   - In Vercel → Settings → Environment Variables, add it as `DATABASE_URL`, then redeploy.
+   - Each deploy creates the tables, the departments and categories automatically, and locks the tables so Supabase's public API keys can't read them. Product photos are kept in the same database.
+   - Admin → Settings → Payments & integrations shows whether the database is connected, how many photos are stored and how much space is used (Supabase's free plan includes 500 MB).
+   - If a deploy fails at the database step, the build log says why in plain words (for example a wrong password or a leftover `[YOUR-PASSWORD]`).
+   - The connection is always encrypted. Setting `DATABASE_SSL=verify` also checks the database's certificate.
 2. **Admin password.**
    - Set `ADMIN_PASSWORD` to a password of at least 10 characters, and redeploy.
    - Open `https://<your-domain>/admin`, type the password, and you're in. Admin sign-in stays switched off until the password is set.
@@ -59,11 +65,10 @@ Everything below is built and tested end to end. Three parts depend on accounts 
    - Set `RESEND_API_KEY`, and set `EMAIL_FROM` (for example `POSH JEWELS <orders@yourdomain.co.uk>`).
    - Optionally set `EMAIL_REPLY_TO`.
    - Send a test from an email template in Admin → Settings → Notifications.
-5. **Images.** Connect a Vercel Blob store to the project, which sets `BLOB_READ_WRITE_TOKEN`.
-6. **Housekeeping.**
+5. **Housekeeping.**
    - Set `CRON_SECRET`. The daily job in `vercel.json` then releases stock held by abandoned checkouts. Stock is also released whenever a shopper reaches checkout, and checkout waits for any held stock first.
    - Set `NEXT_PUBLIC_SITE_URL` to the live domain.
-7. **Before launch.**
+6. **Before launch.**
    - Add the real products in Admin → Products.
    - Set up delivery zones and rates in Shipping, and fill in store details in Settings.
    - Edit and publish website content.
@@ -150,8 +155,8 @@ Everything below is built and tested end to end. Three parts depend on accounts 
 
 ```
 drizzle/                  SQL migrations (generated from src/db/schema.ts)
-scripts/                  migrate, seed, create-admin, sample catalogue
-src/db/                   schema + client (Neon via pg, or PGlite locally)
+scripts/                  migrate (+ table lock-down), seed, sample catalogue
+src/db/                   schema + client (Supabase via pg, or PGlite locally); pg-config.mjs holds the connection and SSL rules
 src/proxy.ts              guards /admin and /api/admin (no session → sign-in), noindex + no-store headers
 src/lib/auth/             admin password, sessions and permission checks
 src/lib/server/           server-only domain logic
@@ -167,6 +172,7 @@ src/lib/commerce/         storefront data provider (database.ts) behind the Comm
 src/app/(store)/          storefront, checkout, order pages
 src/app/admin/            sign-in and the dashboard modules
 src/app/api/              Flutterwave webhook, cron job, admin uploads and CSV exports
+src/app/media/            serves photos from the database, resized and cached
 src/components/admin/     dashboard UI
 ```
 
@@ -235,7 +241,7 @@ The Instagram gallery appears only once `site.instagram.handle` is set. All home
 
 ## QA
 
-The admin release was tested end to end with Playwright against the **production build** (`npm run build` + `next start`). It started from an empty database, with payments in sandbox mode:
+The admin release was tested end to end with Playwright against the **production build** (`npm run build` + `next start`). It started from an empty database, with payments in sandbox mode. The suites pass both on the embedded database and on a real PostgreSQL 16 server, the same engine Supabase runs:
 
 - **First launch:**
   - Admin sign-in is switched off until `ADMIN_PASSWORD` is set, and a wrong password is refused.
@@ -258,6 +264,12 @@ The admin release was tested end to end with Playwright against the **production
 - **Sign-in:**
   - Repeated wrong passwords pause sign-in for 15 minutes.
   - Changing `ADMIN_PASSWORD` ends open sessions, and logout ends the session.
+- **Database and photos (PostgreSQL 16):**
+  - Encrypted connections; with `DATABASE_SSL=verify`, an untrusted certificate or the wrong server name is refused.
+  - Every table is locked against Supabase's public API roles.
+  - A 12 MB sideways phone photo is shrunk, turned upright, stored and served at each requested size.
+  - Wrong passwords, a leftover `[YOUR-PASSWORD]`, a web address instead of a connection string, and unreachable servers each give a plain-English message.
+  - Not tested from here: a live Supabase project, which this test machine can't reach.
 - **Storefront regression:** 70 checks at 1440px desktop and on an emulated iPhone 13.
   - Navigation, filters, option combinations, sold-out states, bag, wishlist, FAQ, checkout links and the sitemap behave as expected.
   - No console errors, and no horizontal overflow on any admin page at phone width.

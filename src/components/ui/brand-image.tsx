@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import type { ImageAsset, Tone } from "@/lib/commerce/types";
-import { isStock, stockLoader } from "@/lib/temp-photo";
+import { loaderFor } from "@/lib/media-loader";
 
 const TONES: Record<Tone, { bg: string; ink: string; rule: string }> = {
   ivory: { bg: "#1d1915", ink: "rgba(243,234,216,0.6)", rule: "rgba(212,175,55,0.4)" },
@@ -42,7 +42,7 @@ export function BrandImage({
         fill
         sizes={sizes}
         priority={priority}
-        loader={isStock(asset.src) ? stockLoader : undefined}
+        loader={loaderFor(asset.src)}
         className={`object-cover ${className}`}
         style={asset.position ? { objectPosition: asset.position } : undefined}
       />

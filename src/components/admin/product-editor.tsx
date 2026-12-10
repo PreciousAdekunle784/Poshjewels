@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useMemo, useState } from "react";
 import { saveProduct, type ProductPayload } from "@/lib/server/actions/products";
 import { FormMessage, SubmitButton } from "./form-bits";
+import { uploadImage } from "./upload";
 
 type Cat = { id: number; name: string; children: { id: number; name: string }[] };
 type VariantRow = { id: number | null; optionValues: Record<string, string>; sku: string; price: string; salePrice: string; stock: string; lowStockThreshold: string; active: boolean; reserved: number };
@@ -63,10 +64,7 @@ export function ProductEditor({ initial, categories }: { initial: EditorInitial;
     setUploading(true);
     setUploadError(null);
     for (const file of Array.from(files)) {
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch("/api/admin/uploads?scope=products", { method: "POST", body: fd });
-      const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+      const data = await uploadImage(file, "products");
       if (data.url) setImages((im) => [...im, { url: data.url!, alt: title, position: "" }]);
       else setUploadError(data.error ?? "Upload failed.");
     }
@@ -139,10 +137,10 @@ export function ProductEditor({ initial, categories }: { initial: EditorInitial;
             <h2 className="text-[14.5px] font-semibold">Images</h2>
             <label className={`adm-btn adm-btn-secondary adm-btn-sm cursor-pointer ${uploading ? "pointer-events-none opacity-50" : ""}`}>
               {uploading ? "Uploading…" : "Upload images"}
-              <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple className="sr-only" onChange={(e) => upload(e.target.files)} />
+              <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => upload(e.target.files)} />
             </label>
           </div>
-          <p className="adm-hint">JPEG, PNG, WebP or AVIF up to 8 MB. The first image is the main one; use the arrows to reorder. Portrait 4:5 photographs look best.</p>
+          <p className="adm-hint">Photos straight from your phone are fine: large ones are resized automatically. The first image is the main one; use the arrows to reorder. Portrait 4:5 photographs look best.</p>
           {uploadError && <p className="mt-2 text-[13px] text-red-700">{uploadError}</p>}
           {images.length === 0 ? (
             <p className="mt-4 rounded-lg border border-dashed border-adm-line px-4 py-8 text-center text-[13.5px] text-neutral-500">No images yet. The storefront will show a marked placeholder until you add one.</p>
@@ -152,7 +150,7 @@ export function ProductEditor({ initial, categories }: { initial: EditorInitial;
                 <li key={im.url + i} className="rounded-lg border border-adm-line p-2">
                   <div className="relative aspect-[4/5] overflow-hidden rounded-md bg-neutral-100">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={im.url.includes("images.unsplash.com") ? `${im.url}?w=300&q=60&auto=format` : im.url} alt={im.alt} className="h-full w-full object-cover" style={{ objectPosition: im.position || undefined }} />
+                    <img src={im.url.includes("images.unsplash.com") ? `${im.url}?w=300&q=60&auto=format` : im.url.startsWith("/media/") ? `${im.url}?w=384` : im.url} alt={im.alt} className="h-full w-full object-cover" style={{ objectPosition: im.position || undefined }} />
                     {i === 0 && <span className="absolute left-1.5 top-1.5 rounded bg-[#16130f] px-1.5 py-0.5 text-[10.5px] font-medium text-white">Main</span>}
                   </div>
                   <label className="sr-only" htmlFor={`alt-${i}`}>Alt text</label>

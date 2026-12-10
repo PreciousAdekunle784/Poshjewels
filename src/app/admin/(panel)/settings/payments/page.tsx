@@ -4,6 +4,7 @@ import { getSetting } from "@/lib/server/settings";
 import { paymentMode, paymentEnvironment } from "@/lib/server/payments";
 import { emailConfigured } from "@/lib/server/email";
 import { siteUrl } from "@/lib/server/request";
+import { databaseStatus, mb } from "@/lib/server/db-status";
 import { Badge, Card, Notice, PageHeader } from "@/components/admin/ui";
 import { PaymentMethodsForm } from "../forms";
 
@@ -22,6 +23,7 @@ export default async function PaymentSettingsPage() {
   const mode = paymentMode();
   const payments = await getSetting("payments");
   const url = siteUrl();
+  const dbs = await databaseStatus();
   return (
     <>
       <PageHeader title="Payments & integrations" description="Connection status of the services the store relies on. Secret keys are set as environment variables in Vercel and are never shown here." />
@@ -31,8 +33,15 @@ export default async function PaymentSettingsPage() {
           <Row label="Flutterwave payments" ok={mode === "flutterwave"} detail={mode === "flutterwave" ? <>Environment: <strong>{paymentEnvironment() === "test" ? "Test mode (no real money)" : "Live"}</strong></> : "Set FLW_SECRET_KEY (and FLW_SECRET_HASH for webhooks)."} />
           <Row label="Payment webhook" ok={Boolean(process.env.FLW_SECRET_HASH)} detail={<>In Flutterwave → Settings → Webhooks, set the URL to <code className="font-mono">{url}/api/webhooks/flutterwave</code> and a secret hash equal to FLW_SECRET_HASH.</>} />
           <Row label="Email (Resend)" ok={emailConfigured()} detail="Set RESEND_API_KEY and EMAIL_FROM (an address on a domain verified in Resend)." />
-          <Row label="Database" ok={Boolean(process.env.DATABASE_URL)} detail={process.env.DATABASE_URL ? "Postgres connected." : "Using the local development database. Connect Neon in Vercel (Storage) for production."} />
-          <Row label="Image storage" ok={Boolean(process.env.BLOB_READ_WRITE_TOKEN)} detail={process.env.BLOB_READ_WRITE_TOKEN ? "Vercel Blob connected." : "Uploads are stored locally. Create a Blob store in Vercel (Storage → Blob) for production."} />
+          <Row
+            label={dbs.supabase ? "Database (Supabase)" : "Database"}
+            ok={dbs.ok && dbs.configured}
+            detail={
+              !dbs.ok ? <span className="whitespace-pre-line text-red-700">{dbs.error}</span>
+              : !dbs.configured ? "Using the local development database. In Vercel, set DATABASE_URL to your Supabase connection string."
+              : <>Connected to <code className="font-mono">{dbs.host}</code> ({dbs.ms} ms). {dbs.photos} photo{dbs.photos === 1 ? "" : "s"} stored ({mb(dbs.photoBytes)}){dbs.sizeBytes ? <>; database size {mb(dbs.sizeBytes)}{dbs.supabase ? " (Supabase's free plan allows 500 MB)" : ""}</> : null}.</>
+            }
+          />
           <Row label="Scheduled clean-up" ok={Boolean(process.env.CRON_SECRET)} detail="Set CRON_SECRET so the daily job can release stock held by abandoned checkouts (it is also released automatically during normal use)." />
           <Row label="Site address" ok={Boolean(process.env.NEXT_PUBLIC_SITE_URL)} detail={<>NEXT_PUBLIC_SITE_URL is used in emails and payment links. Currently: <code className="font-mono">{url}</code></>} />
         </ul>

@@ -5,9 +5,10 @@ import { PGlite } from "@electric-sql/pglite";
 import { Pool } from "pg";
 import { mkdirSync } from "node:fs";
 import * as schema from "./schema";
+import { databaseUrl, poolConfig } from "./pg-config.mjs";
 
 /**
- * The database. Production (Vercel): PostgreSQL on Neon via DATABASE_URL. Local development and
+ * The database. Production (Vercel): PostgreSQL on Supabase via DATABASE_URL. Local development and
  * tests without DATABASE_URL: an embedded PostgreSQL (PGlite) stored in .data/pglite, so the whole
  * store runs with no external service. Both speak the same SQL and use the same migrations.
  *
@@ -16,13 +17,14 @@ import * as schema from "./schema";
 export type DB = NodePgDatabase<typeof schema>;
 
 function create(): DB {
-  const url = process.env.DATABASE_URL;
+  const url = databaseUrl();
   if (url) {
-    const pool = new Pool({ connectionString: url, max: Number(process.env.DATABASE_POOL_MAX ?? 5) });
+    const pool = new Pool(poolConfig(url, Number(process.env.DATABASE_POOL_MAX ?? 5)));
+    pool.on("error", (e) => console.error("Database connection error:", e.message)); // idle-client errors must not crash the server
     return drizzlePg(pool, { schema });
   }
   if (process.env.NODE_ENV === "production" && process.env.VERCEL) {
-    throw new Error("DATABASE_URL is not set. Connect a Postgres database (e.g. Neon) to this Vercel project.");
+    throw new Error("DATABASE_URL is not set. Add your Supabase connection string in Vercel → Settings → Environment Variables.");
   }
   const dir = process.env.PGLITE_DIR ?? ".data/pglite";
   mkdirSync(dir, { recursive: true });

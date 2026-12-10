@@ -1,48 +1,59 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
+import sharp, { type OutputInfo } from "sharp";
+import { eq } from "drizzle-orm";
+import { db, schema } from "@/db";
 
 /**
- * Image storage. Production: Vercel Blob (BLOB_READ_WRITE_TOKEN, added when you create a Blob store
- * in the Vercel dashboard). Local development: files in .data/uploads, served from /media/….
+ * Image storage: uploads are kept in the database (Supabase in production) and served from
+ * /media/<id>.webp with a year-long cache, so no separate file service is needed.
+ *
+ * Every upload is checked to be a real image, turned the right way up (phone photos carry their
+ * rotation separately), resized to at most 2000 px on the long side and saved as WebP. The admin
+ * shrinks very large photos in the browser before sending them (see components/admin/upload.ts).
  */
 export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
-const TYPES: Record<string, { ext: string; magic: (b: Buffer) => boolean }> = {
-  "image/jpeg": { ext: "jpg", magic: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
-  "image/png": { ext: "png", magic: (b) => b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) },
-  "image/webp": { ext: "webp", magic: (b) => b.subarray(0, 4).toString("ascii") === "RIFF" && b.subarray(8, 12).toString("ascii") === "WEBP" },
-  "image/avif": { ext: "avif", magic: (b) => b.subarray(4, 12).toString("ascii").startsWith("ftypavi") },
+const MAX_SIDE = 2000;
+const TYPES: Record<string, (b: Buffer) => boolean> = {
+  "image/jpeg": (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
+  "image/png": (b) => b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])),
+  "image/webp": (b) => b.subarray(0, 4).toString("ascii") === "RIFF" && b.subarray(8, 12).toString("ascii") === "WEBP",
+  "image/avif": (b) => b.subarray(4, 12).toString("ascii").startsWith("ftypavi"),
 };
-export const LOCAL_DIR = path.join(process.cwd(), ".data", "uploads");
 
-export async function storeImage(file: File, folder: string): Promise<string> {
-  const type = TYPES[file.type];
-  if (!type) throw new Error("Upload a JPEG, PNG, WebP or AVIF image.");
+export async function storeImage(file: File): Promise<string> {
+  const magic = TYPES[file.type];
+  if (!magic) throw new Error("Upload a JPEG, PNG, WebP or AVIF image.");
   if (file.size > MAX_UPLOAD_BYTES) throw new Error("Images must be 8 MB or smaller.");
-  const bytes = Buffer.from(await file.arrayBuffer());
-  if (!type.magic(bytes)) throw new Error("That file isn't a valid image.");
-  const name = `${folder}/${Date.now().toString(36)}-${randomBytes(6).toString("hex")}.${type.ext}`;
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
-    const { put } = await import("@vercel/blob");
-    const blob = await put(name, bytes, { access: "public", contentType: file.type, addRandomSuffix: false });
-    return blob.url;
+  const input = Buffer.from(await file.arrayBuffer());
+  if (!magic(input)) throw new Error("That file isn't a valid image.");
+
+  let out: { data: Buffer; info: OutputInfo };
+  try {
+    out = await sharp(input, { limitInputPixels: 80_000_000 })
+      .rotate()
+      .resize({ width: MAX_SIDE, height: MAX_SIDE, fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 85, effort: 4 })
+      .toBuffer({ resolveWithObject: true });
+  } catch {
+    throw new Error("That image couldn't be read. Try saving it as a JPEG and uploading again.");
   }
-  if (process.env.VERCEL) throw new Error("Image storage isn't connected. Create a Blob store in your Vercel project (Storage → Blob) and redeploy.");
-  await mkdir(path.join(LOCAL_DIR, folder), { recursive: true });
-  await writeFile(path.join(LOCAL_DIR, name), bytes);
-  return `/media/${name}`;
+
+  const id = `${Date.now().toString(36)}${randomBytes(6).toString("hex")}`;
+  await db.insert(schema.media).values({
+    id,
+    contentType: "image/webp",
+    data: out.data,
+    width: out.info.width,
+    height: out.info.height,
+    bytes: out.data.length,
+    originalName: file.name.slice(0, 200) || null,
+  });
+  return `/media/${id}.webp`;
 }
 
-export async function readLocalImage(rel: string) {
-  const full = path.join(LOCAL_DIR, rel);
-  if (!full.startsWith(LOCAL_DIR + path.sep)) return null;
-  try {
-    const data = await readFile(full);
-    const ext = path.extname(full).slice(1);
-    const type = Object.entries(TYPES).find(([, t]) => t.ext === ext)?.[0];
-    return type ? { data, type } : null;
-  } catch {
-    return null;
-  }
+export async function readImage(id: string) {
+  if (!/^[a-z0-9]{10,40}$/.test(id)) return null;
+  const [row] = await db.select({ data: schema.media.data, contentType: schema.media.contentType }).from(schema.media).where(eq(schema.media.id, id)).limit(1);
+  return row ?? null;
 }

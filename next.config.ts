@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 
 /**
- * Remote image hosts are added here when real assets arrive — for example the Medusa backend or
- * a media CDN. List them in NEXT_PUBLIC_IMAGE_HOSTS (comma-separated hostnames).
+ * Uploaded photos are served by the site itself (/media/…, stored in the database). Extra remote
+ * image hosts, e.g. a media CDN, can be listed in NEXT_PUBLIC_IMAGE_HOSTS (comma-separated).
  */
 const imageHosts = (process.env.NEXT_PUBLIC_IMAGE_HOSTS ?? "")
   .split(",")
@@ -17,8 +17,6 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
     // Temporary stock photography is resized by its own CDN through a custom loader (src/lib/temp-photo.ts).
     remotePatterns: [
-      // Admin uploads in production (Vercel Blob)
-      { protocol: "https", hostname: "*.public.blob.vercel-storage.com" },
       ...imageHosts.map((hostname) => ({ protocol: "https" as const, hostname })),
     ],
   },
