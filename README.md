@@ -68,7 +68,7 @@ Everything below is built and tested end to end. Three parts depend on accounts 
    - Send a test from an email template in Admin → Settings → Notifications.
 5. **Housekeeping.**
    - Set `CRON_SECRET`. The daily job in `vercel.json` then releases stock held by abandoned checkouts. Stock is also released whenever a shopper reaches checkout, and checkout waits for any held stock first.
-   - Set `NEXT_PUBLIC_SITE_URL` to the live domain.
+   - Set `NEXT_SITE_URL` to the shop's address, for example `https://www.poshjewels.co.uk` (or the `…vercel.app` address until you have a domain), then redeploy.
 6. **Before launch.**
    - Add the real products in Admin → Products.
    - Set up delivery zones and rates in Shipping, and fill in store details in Settings.

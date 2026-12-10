@@ -3,7 +3,7 @@ import { requireAdmin } from "@/lib/auth/session";
 import { getSetting } from "@/lib/server/settings";
 import { paymentMode, paymentEnvironment } from "@/lib/server/payments";
 import { emailConfigured } from "@/lib/server/email";
-import { siteUrl } from "@/lib/server/request";
+import { configuredSiteUrl, siteUrl } from "@/lib/site-url";
 import { databaseStatus, mb } from "@/lib/server/db-status";
 import { Badge, Card, Notice, PageHeader } from "@/components/admin/ui";
 import { PaymentMethodsForm } from "../forms";
@@ -43,7 +43,7 @@ export default async function PaymentSettingsPage() {
             }
           />
           <Row label="Scheduled clean-up" ok={Boolean(process.env.CRON_SECRET)} detail="Set CRON_SECRET so the daily job can release stock held by abandoned checkouts (it is also released automatically during normal use)." />
-          <Row label="Site address" ok={Boolean(process.env.NEXT_PUBLIC_SITE_URL)} detail={<>NEXT_PUBLIC_SITE_URL is used in emails and payment links. Currently: <code className="font-mono">{url}</code></>} />
+          <Row label="Site address" ok={Boolean(configuredSiteUrl())} detail={<>Set NEXT_SITE_URL in Vercel to your shop&rsquo;s address; it is used in emails and payment links. Currently: <code className="font-mono">{url}</code></>} />
         </ul>
       </Card>
       <Card title="Payment methods offered at checkout"><PaymentMethodsForm methods={payments.methods} /></Card>
