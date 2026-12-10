@@ -20,12 +20,3 @@ export async function verifyPassword(password: string, stored: string) {
   const key = await scrypt(password, Buffer.from(salt, "base64url"), expected.length, { N: Number(n), r: Number(r), p: Number(p), maxmem: 128 * Number(n) * Number(r) * 2 });
   return key.length === expected.length && timingSafeEqual(key, expected);
 }
-
-/** Password policy: at least 12 characters, not all one kind of character. */
-export function passwordProblem(password: string): string | null {
-  if (password.length < 12) return "Use at least 12 characters.";
-  if (password.length > 200) return "Use at most 200 characters.";
-  const kinds = [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z0-9]/].filter((re) => re.test(password)).length;
-  if (kinds < 2) return "Mix letters with numbers or symbols.";
-  return null;
-}

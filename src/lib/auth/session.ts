@@ -7,6 +7,7 @@ import { and, eq, gt, lt } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { can, homeFor, type Permission, type Role } from "./permissions";
 import { requestMeta } from "@/lib/server/request";
+import { OWNER_EMAIL, sessionPasswordCurrent } from "./owner";
 
 export const SESSION_COOKIE = process.env.NODE_ENV === "production" ? "__Host-pj_admin" : "pj_admin";
 const SHORT_SESSION_MS = 12 * 60 * 60 * 1000; // 12 hours
@@ -38,12 +39,14 @@ export const getAdmin = cache(async (): Promise<AdminUser | null> => {
   if (!token) return null;
   const hash = sha256(token);
   const [row] = await db
-    .select({ id: schema.admins.id, email: schema.admins.email, name: schema.admins.name, role: schema.admins.role, lastSeenAt: schema.adminSessions.lastSeenAt })
+    .select({ id: schema.admins.id, email: schema.admins.email, name: schema.admins.name, role: schema.admins.role, passwordHash: schema.admins.passwordHash, lastSeenAt: schema.adminSessions.lastSeenAt })
     .from(schema.adminSessions)
     .innerJoin(schema.admins, eq(schema.admins.id, schema.adminSessions.adminId))
     .where(and(eq(schema.adminSessions.tokenHash, hash), gt(schema.adminSessions.expiresAt, new Date()), eq(schema.admins.active, true)))
     .limit(1);
   if (!row) return null;
+  // Only the owner signs in, and only while ADMIN_PASSWORD is still the one used at sign-in.
+  if (row.email !== OWNER_EMAIL || !(await sessionPasswordCurrent(row.passwordHash))) return null;
   if (Date.now() - row.lastSeenAt.getTime() > 5 * 60 * 1000) {
     await db.update(schema.adminSessions).set({ lastSeenAt: new Date() }).where(eq(schema.adminSessions.tokenHash, hash));
   }

@@ -21,8 +21,7 @@ export type TemplateKey =
   | "order_cancelled"
   | "order_refunded"
   | "admin_new_order"
-  | "low_stock"
-  | "password_reset";
+  | "low_stock";
 
 /** Defaults; the subject, heading and body of each can be edited in Settings → Notifications. */
 export const DEFAULT_TEMPLATES: Record<TemplateKey, { label: string; audience: "customer" | "admin"; subject: string; heading: string; body: string }> = {
@@ -95,13 +94,6 @@ export const DEFAULT_TEMPLATES: Record<TemplateKey, { label: string; audience: "
     subject: "Low stock: {{items_count}} item(s) need attention",
     heading: "Low stock alert",
     body: "These items have reached their low-stock threshold:\n\n{{items}}",
-  },
-  password_reset: {
-    label: "Admin password reset",
-    audience: "admin",
-    subject: "Reset your POSH JEWELS admin password",
-    heading: "Reset your password",
-    body: "Someone asked to reset the password for {{email}}. If it was you, use the link below within one hour. If not, you can ignore this email.\n\n{{reset_link}}",
   },
 };
 

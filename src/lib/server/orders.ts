@@ -55,8 +55,9 @@ export async function notifyCustomer(orderId: number, key: TemplateKey, extra: R
 async function adminRecipients() {
   const n = await getSetting("notifications");
   if (n.adminEmails.length) return n.adminEmails;
-  const supers = await db.select({ email: schema.admins.email }).from(schema.admins).where(and(eq(schema.admins.role, "super_admin"), eq(schema.admins.active, true)));
-  return supers.map((s) => s.email);
+  // Otherwise the store's own email (Settings → Store), when one is set.
+  const store = await getSetting("store");
+  return store.email ? [store.email] : [];
 }
 
 /** Emails admins about variants of these products that have reached their low-stock threshold. */
@@ -226,7 +227,7 @@ export async function issueRefund(orderId: number, amount: number, reason: strin
 }
 
 /**
- * Authorised manual reconciliation (e.g. a bank transfer received outside the gateway). Super Admin
+ * Authorised manual reconciliation (e.g. a bank transfer received outside the gateway). Admin
  * only (permission "payments.reconcile"); requires the bank/transfer reference and is audit-logged.
  * Creates a "manual" payment record and runs the same confirmation as gateway payments.
  */

@@ -25,7 +25,6 @@ Database commands:
 | `npm run db:generate` | Create a new migration after changing `src/db/schema.ts`. |
 | `npm run db:seed` | Create the departments and categories (only when there are none). |
 | `npm run db:seed -- --samples` | Also import the 26 development sample products (marked "Sample"). |
-| `npm run admin:create` | Create an administrator from the terminal; an alternative to `/admin/setup`. |
 
 ## What works, and what needs credentials
 
@@ -46,10 +45,10 @@ Everything below is built and tested end to end. Three parts depend on accounts 
 1. **Database.**
    - Create a Neon project, copy the *pooled* connection string, and set it as `DATABASE_URL` on Vercel for Production (and for Preview, ideally on a separate Neon branch).
    - Each build applies the migrations and creates the departments and categories automatically.
-2. **First administrator.**
-   - Set `ADMIN_SETUP_TOKEN` to a long random value (`openssl rand -base64 32`) and deploy.
-   - Open `https://<your-domain>/admin/setup`, enter the token, and create the super admin account.
-   - The setup page closes permanently once an administrator exists. There are no default credentials.
+2. **Admin password.**
+   - Set `ADMIN_PASSWORD` to a password of at least 10 characters, and redeploy.
+   - Open `https://<your-domain>/admin`, type the password, and you're in. Admin sign-in stays switched off until the password is set.
+   - To change it, change `ADMIN_PASSWORD` and redeploy. Everyone signed in with the old password is signed out.
 3. **Payments (Flutterwave, GBP).**
    - In the Flutterwave dashboard, enable GBP collection.
    - Copy the secret key into `FLW_SECRET_KEY`. Use the test key `FLWSECK_TEST-…` until you are ready to take real money.
@@ -73,22 +72,13 @@ Everything below is built and tested end to end. Three parts depend on accounts 
 ## Admin dashboard (`/admin`)
 
 **Access and security**
-- `/admin` is private. Signed-out visitors are sent to the sign-in page, and every admin page and action checks the session and the administrator's permissions on the server.
+- Sign in at `/admin` with the one admin password (`ADMIN_PASSWORD`). There are no usernames, setup steps or default credentials.
+- Signed-out visitors are sent to the sign-in page, and every admin page, action and export checks the session on the server.
 - Admin pages are `noindex`, never cached and can't be framed.
-- Passwords are hashed with scrypt.
 - Sessions are random tokens, stored only as hashes, in an `HttpOnly`, `Secure`, `SameSite=Lax` cookie. They last 12 hours, or 30 days with "keep me signed in".
-- Sign-in pauses for 15 minutes after 5 failed attempts for one email or 20 from one address.
-- Password resets use single-use links that expire after an hour.
-- Every change an administrator makes is written to the audit log.
-
-**Roles**
-
-| Role | Access |
-| --- | --- |
-| Super admin | Everything, including administrators and settings. |
-| Store manager | Overview, products, inventory, orders, payments (viewing), customers, coupons, shipping, reviews and reports. No content, administrators, settings, refunds or manual payment reconciliation. |
-| Order manager | Orders and fulfilment only. |
-| Content manager | Website content, products and reviews. |
+- Sign-in pauses for 15 minutes after 10 wrong passwords from one address, or 100 in total.
+- Changing `ADMIN_PASSWORD` signs out every session opened with the old one.
+- Every change and sign-in is written to the activity log (Settings → Activity log).
 
 **Modules**
 - **Overview:** revenue, orders, pending and completed orders, customers, products in stock, low stock and failed payments.
@@ -117,7 +107,7 @@ Everything below is built and tested end to end. Three parts depend on accounts 
   - Every transaction, including failures, comes from Flutterwave and is verified with Flutterwave's API before an order is marked paid. Webhooks are signature-checked and processed only once.
   - Full and partial refunds go through Flutterwave.
   - Discrepancies (wrong amount or currency) are flagged, not accepted.
-  - Manual reconciliation, for example a bank transfer, needs the refund/reconcile permission, a reference and an explicit confirmation, and is audit-logged.
+  - Manual reconciliation, for example a bank transfer, needs a reference and an explicit confirmation, and is recorded in the activity log.
 - **Customers:** created from orders. Order history, lifetime value, internal notes and CSV export.
 - **Coupons:**
   - Percentage, fixed amount or free delivery.
@@ -134,14 +124,13 @@ Everything below is built and tested end to end. Three parts depend on accounts 
 - **Reports:** for any date range, with CSV export:
   - Revenue trend, best-selling and slow-moving products, and performance by department.
   - Coupon performance, new and repeat customers, and the payment success rate.
-- **Administrators:** add administrators with a temporary password, change roles, reset passwords, deactivate, and view the audit log. The last active super admin can't be removed.
 - **Settings:**
   - Store details and logo.
   - Payment status and methods. Secret keys are never shown.
   - Notification recipients and alerts.
   - Email templates, each with a test send.
   - Stock-holding and restock policy.
-  - Your password and active sessions.
+  - Activity log: every change and sign-in, newest first.
 - **Emails** (Resend):
   - To customers: order placed, payment received, payment unsuccessful, processing, shipped, delivered, cancelled and refunded.
   - Admin alerts for new orders and low stock.
@@ -164,7 +153,7 @@ drizzle/                  SQL migrations (generated from src/db/schema.ts)
 scripts/                  migrate, seed, create-admin, sample catalogue
 src/db/                   schema + client (Neon via pg, or PGlite locally)
 src/proxy.ts              guards /admin and /api/admin (no session → sign-in), noindex + no-store headers
-src/lib/auth/             password hashing, sessions, roles and permissions
+src/lib/auth/             admin password, sessions and permission checks
 src/lib/server/           server-only domain logic
   checkout.ts             quote + place order (validation, stock hold, coupon, payment link)
   orders.ts               payment confirmation (idempotent), fulfilment, refunds, manual payments, notifications
@@ -176,7 +165,7 @@ src/lib/server/           server-only domain logic
   actions/                server actions for every admin module, each permission-checked and audit-logged
 src/lib/commerce/         storefront data provider (database.ts) behind the CommerceProvider interface
 src/app/(store)/          storefront, checkout, order pages
-src/app/admin/            sign-in, setup, password reset and the dashboard modules
+src/app/admin/            sign-in and the dashboard modules
 src/app/api/              Flutterwave webhook, cron job, admin uploads and CSV exports
 src/components/admin/     dashboard UI
 ```
@@ -249,7 +238,7 @@ The Instagram gallery appears only once `site.instagram.handle` is set. All home
 The admin release was tested end to end with Playwright against the **production build** (`npm run build` + `next start`). It started from an empty database, with payments in sandbox mode:
 
 - **First launch:**
-  - Setup is locked without `ADMIN_SETUP_TOKEN`; it rejects a wrong token and closes once the first super admin exists.
+  - Admin sign-in is switched off until `ADMIN_PASSWORD` is set, and a wrong password is refused.
   - With no products, the storefront shows honest empty states.
 - **Admin:**
   - Every page renders.
@@ -266,9 +255,9 @@ The admin release was tested end to end with Playwright against the **production
   - Content drafts aren't live until published.
   - Reviews come only from verified purchases and need approval.
   - Customer records, dashboard revenue (net of refunds) and CSV exports.
-- **Roles and sign-in:**
-  - An order manager sees only Orders, with no refund or manual-payment controls, and is refused other pages and exports.
-  - Repeated failed sign-ins pause sign-in for 15 minutes, and logout ends the session.
+- **Sign-in:**
+  - Repeated wrong passwords pause sign-in for 15 minutes.
+  - Changing `ADMIN_PASSWORD` ends open sessions, and logout ends the session.
 - **Storefront regression:** 70 checks at 1440px desktop and on an emulated iPhone 13.
   - Navigation, filters, option combinations, sold-out states, bag, wishlist, FAQ, checkout links and the sitemap behave as expected.
   - No console errors, and no horizontal overflow on any admin page at phone width.

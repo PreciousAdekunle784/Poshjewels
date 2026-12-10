@@ -1,7 +1,7 @@
 import { and, count, eq, gte, isNotNull, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { requireAdmin } from "@/lib/auth/session";
-import { can, ROLES, type Permission } from "@/lib/auth/permissions";
+import { can, type Permission } from "@/lib/auth/permissions";
 import { AdminShell, type Alert, type NavItem } from "@/components/admin/shell";
 
 const NAV: (NavItem & { perm: Permission })[] = [
@@ -16,7 +16,6 @@ const NAV: (NavItem & { perm: Permission })[] = [
   { href: "/admin/content", label: "Website Content", icon: "content", perm: "content" },
   { href: "/admin/reviews", label: "Reviews", icon: "reviews", perm: "reviews" },
   { href: "/admin/reports", label: "Reports & Analytics", icon: "reports", perm: "reports" },
-  { href: "/admin/administrators", label: "Administrators", icon: "admins", perm: "admins" },
   { href: "/admin/settings", label: "Settings", icon: "settings", perm: "settings" },
 ];
 
@@ -55,7 +54,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   ].filter(Boolean) as { href: string; label: string }[];
 
   return (
-    <AdminShell nav={nav} alerts={alerts} quick={quick} admin={{ name: admin.name, email: admin.email, roleLabel: ROLES[admin.role].label }}>
+    <AdminShell nav={nav} alerts={alerts} quick={quick} admin={{ name: admin.name }}>
       {children}
     </AdminShell>
   );

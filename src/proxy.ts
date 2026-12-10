@@ -5,7 +5,7 @@ import { NextResponse, type NextRequest } from "next/server";
  * sign-in page before anything renders. This is only an optimistic check: every admin page, server
  * action and API route verifies the session and the role's permission against the database.
  */
-const PUBLIC_ADMIN = ["/admin/login", "/admin/setup", "/admin/forgot-password", "/admin/reset-password"];
+const PUBLIC_ADMIN = ["/admin/login"];
 const COOKIE = process.env.NODE_ENV === "production" ? "__Host-pj_admin" : "pj_admin";
 
 export function proxy(request: NextRequest) {

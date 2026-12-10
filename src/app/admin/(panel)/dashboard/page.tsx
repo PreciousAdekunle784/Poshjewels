@@ -17,8 +17,8 @@ export const metadata: Metadata = { title: "Overview" };
 const Delta = ({ v }: { v: number | null }) =>
   v === null ? <span className="text-neutral-500">none before</span> : <span className={v >= 0 ? "text-emerald-700" : "text-red-700"}>{v >= 0 ? "▲" : "▼"} {Math.abs(Math.round(v * 100))}%</span>;
 
-export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ range?: string; welcome?: string; denied?: string }> }) {
-  const admin = await requireAdmin("overview");
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ range?: string; denied?: string }> }) {
+  await requireAdmin("overview");
   await releaseExpired();
   const sp = await searchParams;
   const range = resolveRange(sp.range ?? "30d");
@@ -41,8 +41,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   return (
     <div className="space-y-6">
-      <PageHeader title={`Good ${new Date().getHours() < 12 ? "morning" : new Date().getHours() < 18 ? "afternoon" : "evening"}, ${admin.name.split(" ")[0]}`} description={`How the store is doing: ${range.label.toLowerCase()}.`} actions={<RangePicker basePath="/admin/dashboard" current={range.key as RangeKey} keys={["today", "7d", "30d", "12m"]} />} />
-      {sp.welcome && <Notice tone="good">Your Super Admin account is ready. Next: set up delivery zones, check your products, and connect payments and email in Settings.</Notice>}
+      <PageHeader title={`Good ${new Date().getHours() < 12 ? "morning" : new Date().getHours() < 18 ? "afternoon" : "evening"}`} description={`How the store is doing: ${range.label.toLowerCase()}.`} actions={<RangePicker basePath="/admin/dashboard" current={range.key as RangeKey} keys={["today", "7d", "30d", "12m"]} />} />
       {sp.denied && <Notice tone="warn">You don&rsquo;t have access to that section.</Notice>}
       {(mode !== "flutterwave" || !emailConfigured()) && (
         <Notice tone="warn">

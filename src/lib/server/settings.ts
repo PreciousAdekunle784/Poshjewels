@@ -14,7 +14,7 @@ export const SETTINGS_DEFAULTS = {
     logoUrl: "/brand/logo-mark.png",
   },
   notifications: {
-    /** Where admin alerts go (new paid orders, low stock). Empty = the super admins' emails. */
+    /** Where admin alerts go (new paid orders, low stock). Empty = the store email. */
     adminEmails: [] as string[],
     newOrderAlerts: true,
     lowStockAlerts: true,

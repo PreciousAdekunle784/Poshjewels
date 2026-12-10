@@ -9,7 +9,7 @@ export default async function SettingsLayout({ children }: { children: React.Rea
     can(admin.role, "settings") && ["/admin/settings/payments", "Payments"],
     can(admin.role, "shipping") && ["/admin/shipping", "Shipping"],
     can(admin.role, "settings") && ["/admin/settings/notifications", "Notifications"],
-    ["/admin/settings/security", "Security"],
+    can(admin.role, "settings") && ["/admin/settings/activity", "Activity log"],
   ].filter(Boolean) as [string, string][];
   return (
     <div className="space-y-5">

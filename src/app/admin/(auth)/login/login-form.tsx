@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState } from "react";
 import { login } from "@/lib/server/actions/auth";
 import { FormMessage, PasswordInput, SubmitButton, ActionForm } from "@/components/admin/form-bits";
@@ -11,21 +10,12 @@ export function LoginForm({ next }: { next: string }) {
     <ActionForm action={action} state={state} className="mt-8 grid gap-5">
       <FormMessage state={state} />
       <input type="hidden" name="next" value={next} />
+      {/* Lets password managers file the password under the store's admin. */}
+      <input type="text" name="username" value="POSH JEWELS admin" autoComplete="username" readOnly hidden />
       <div>
-        <label htmlFor="email" className="adm-label">
-          Email address
+        <label htmlFor="password" className="adm-label">
+          Password
         </label>
-        <input id="email" name="email" type="email" autoComplete="username" required defaultValue={state?.fields?.email} className="adm-input" />
-      </div>
-      <div>
-        <div className="flex items-baseline justify-between">
-          <label htmlFor="password" className="adm-label">
-            Password
-          </label>
-          <Link href="/admin/forgot-password" className="text-[12.5px] text-gold-deep hover:underline">
-            Forgot password?
-          </Link>
-        </div>
         <PasswordInput id="password" name="password" autoComplete="current-password" />
       </div>
       <label className="flex items-center gap-2 text-[13.5px] text-[#3b352d]">

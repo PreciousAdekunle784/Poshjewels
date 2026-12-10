@@ -11,7 +11,7 @@ export type NavItem = { href: string; label: string; icon: string; badge?: numbe
 export type Alert = { href: string; label: string; count: number; tone: "red" | "amber" | "blue" };
 
 /** Admin chrome: a dark sidebar (drawer on phones) and a top bar with search, alerts, quick actions and profile. */
-export function AdminShell({ nav, alerts, admin, quick, children }: { nav: NavItem[]; alerts: Alert[]; admin: { name: string; email: string; roleLabel: string }; quick: { href: string; label: string }[]; children: React.ReactNode }) {
+export function AdminShell({ nav, alerts, admin, quick, children }: { nav: NavItem[]; alerts: Alert[]; admin: { name: string }; quick: { href: string; label: string }[]; children: React.ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [pathname]);
@@ -116,13 +116,9 @@ export function AdminShell({ nav, alerts, admin, quick, children }: { nav: NavIt
             >
               <div className="border-b border-adm-line px-3 pb-2.5 pt-2">
                 <p className="text-[13.5px] font-medium">{admin.name}</p>
-                <p className="text-[12px] text-neutral-500">{admin.email}</p>
-                <p className="mt-1 text-[11.5px] font-medium text-gold-deep">{admin.roleLabel}</p>
+                <p className="text-[12px] text-neutral-500">Signed in with the admin password</p>
               </div>
-              <Link href="/admin/settings/security" className="mt-1 block rounded-md px-3 py-2 text-[13.5px] hover:bg-neutral-100">
-                Password &amp; sessions
-              </Link>
-              <form action={logout}>
+              <form action={logout} className="mt-1">
                 <button type="submit" className="block w-full rounded-md px-3 py-2 text-left text-[13.5px] hover:bg-neutral-100">
                   Log out
                 </button>

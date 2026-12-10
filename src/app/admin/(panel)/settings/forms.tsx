@@ -2,7 +2,6 @@
 
 import { useActionState } from "react";
 import { saveNotificationSettings, savePaymentSettings, saveStoreSettings, saveTemplate } from "@/lib/server/actions/settings";
-import { changeOwnPassword, revokeSession } from "@/lib/server/actions/admins";
 import { FormMessage, PasswordInput, SubmitButton, ActionForm } from "@/components/admin/form-bits";
 import { ImageField } from "@/components/admin/image-field";
 import { useRouter } from "next/navigation";
@@ -49,7 +48,7 @@ export function NotificationForm({ n }: { n: { adminEmails: string[]; newOrderAl
   return (
     <ActionForm action={action} state={state} className="space-y-3">
       <FormMessage state={state} />
-      <label className="block"><span className="adm-label">Send admin alerts to</span><input name="adminEmails" defaultValue={n.adminEmails.join(", ")} className="adm-input" placeholder="Leave blank to use the Super Admins' emails" /></label>
+      <label className="block"><span className="adm-label">Send admin alerts to</span><input name="adminEmails" defaultValue={n.adminEmails.join(", ")} className="adm-input" placeholder="Leave blank to use the store email (Store tab)" /></label>
       <label className="flex items-center gap-2 text-[13.5px]"><input type="checkbox" name="newOrderAlerts" defaultChecked={n.newOrderAlerts} className="h-4 w-4 accent-[#16130f]" /> Email me when a new order is paid</label>
       <label className="flex items-center gap-2 text-[13.5px]"><input type="checkbox" name="lowStockAlerts" defaultChecked={n.lowStockAlerts} className="h-4 w-4 accent-[#16130f]" /> Email me when stock reaches its low-stock threshold</label>
       <SubmitButton className="adm-btn adm-btn-secondary">Save preferences</SubmitButton>
@@ -74,23 +73,4 @@ export function TemplateForm({ tkey, t, vars }: { tkey: string; t: { subject: st
       </div>
     </ActionForm>
   );
-}
-
-export function ChangePasswordForm() {
-  const [state, action] = useActionState(changeOwnPassword, undefined);
-  return (
-    <ActionForm resetOnOk action={action} state={state} className="grid gap-3 sm:max-w-md">
-      <FormMessage state={state} />
-      <div><label className="adm-label" htmlFor="cur">Current password</label><PasswordInput id="cur" name="current" autoComplete="current-password" /></div>
-      <div><label className="adm-label" htmlFor="np">New password</label><PasswordInput id="np" name="password" autoComplete="new-password" /><p className="adm-hint">At least 12 characters, mixing letters with numbers or symbols.</p></div>
-      <div><label className="adm-label" htmlFor="cp">Confirm new password</label><PasswordInput id="cp" name="confirm" autoComplete="new-password" /></div>
-      <SubmitButton className="adm-btn adm-btn-primary justify-self-start">Change password</SubmitButton>
-    </ActionForm>
-  );
-}
-
-export function RevokeButton({ token }: { token: string }) {
-  const router = useRouter();
-  const [pending, start] = useTransition();
-  return <button className="adm-btn adm-btn-secondary adm-btn-sm" disabled={pending} onClick={() => start(async () => { await revokeSession(token); router.refresh(); })}>Sign out</button>;
 }
