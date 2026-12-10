@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node scripts/db-migrate.mjs",
-    "db:seed": "tsx scripts/seed.ts"
+    "db:seed": "tsx scripts/seed.ts",
+    "db:supabase-sql": "node scripts/supabase-sql.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.2",

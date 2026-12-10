@@ -43,10 +43,11 @@ Everything below is built and tested end to end. Three parts depend on accounts 
 ## Going live (Vercel + Supabase + Flutterwave + Resend)
 
 1. **Database (Supabase).**
-   - At [supabase.com](https://supabase.com), create a new project. Choose the **London** region (the website runs in London too), and keep the database password it asks you for.
+   - At [supabase.com](https://supabase.com), create a **new** project just for POSH JEWELS (don't reuse another shop's project). Choose the **London** region (the website runs in London too), and keep the database password it asks you for.
    - In the project, click **Connect**, open **Transaction pooler**, and copy the connection string. It starts with `postgresql://postgres.` and ends in `:6543/postgres`.
    - Replace `[YOUR-PASSWORD]` in it with your database password (forgotten it? Project Settings → Database → Reset database password).
    - In Vercel → Settings → Environment Variables, add it as `DATABASE_URL`, then redeploy.
+   - Optional: to create the tables yourself before the first deploy, open Supabase → **SQL Editor** → **New query**, paste the whole of [`supabase/setup.sql`](supabase/setup.sql) and click **Run**. It stops without changing anything if the project already has the store tables. After changing `src/db/schema.ts` and generating a migration, refresh it with `npm run db:supabase-sql`.
    - Each deploy creates the tables, the departments and categories automatically, and locks the tables so Supabase's public API keys can't read them. Product photos are kept in the same database.
    - Admin → Settings → Payments & integrations shows whether the database is connected, how many photos are stored and how much space is used (Supabase's free plan includes 500 MB).
    - If a deploy fails at the database step, the build log says why in plain words (for example a wrong password or a leftover `[YOUR-PASSWORD]`).

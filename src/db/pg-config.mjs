@@ -102,3 +102,15 @@ export function explain(err, url = databaseUrl()) {
   const safe = msg.replace(/postgres(ql)?:\/\/[^\s"']+/gi, "[connection string]");
   return tips.length ? `${safe}\n  → ${tips.join("\n  → ")}` : safe;
 }
+
+// Row Level Security on every table, with no policies: Supabase's public Data API (its anon and
+// authenticated keys) can then read or change nothing. The website connects as the tables' owner,
+// which RLS does not restrict. Runs on every deploy, so tables added later are covered too.
+export const LOCK_DOWN = `
+DO $$
+DECLARE t record;
+BEGIN
+  FOR t IN SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND NOT rowsecurity LOOP
+    EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t.tablename);
+  END LOOP;
+END $$;`;
