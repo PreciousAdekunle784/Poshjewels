@@ -3,6 +3,7 @@ import Link from "next/link";
 import { site as staticSite } from "@/content/site";
 import { getSite } from "@/lib/server/content";
 import { BrandImage } from "@/components/ui/brand-image";
+import { markImage } from "@/lib/media-loader";
 import { ArrowIcon } from "@/components/ui/icons";
 import { Emphasis } from "@/components/ui/section-header";
 
@@ -16,7 +17,7 @@ const numeral = (i: number) => String(i + 1).padStart(2, "0");
 
 /** The RS monogram as a small seal above brand statements. */
 function Seal({ className = "h-12 w-auto" }: { className?: string }) {
-  return <Image src={staticSite.logo.mark} alt="" width={staticSite.logo.width} height={staticSite.logo.height} className={className} />;
+  return <Image {...markImage(staticSite.logo.mark)} alt="" width={staticSite.logo.width} height={staticSite.logo.height} className={className} />;
 }
 
 /** Our promise: Quality & Durability, then the three pillars. Raised ground, centred, gold rules. */

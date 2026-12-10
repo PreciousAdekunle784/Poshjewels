@@ -21,13 +21,20 @@ export function BrandImage({
   asset,
   sizes,
   priority = false,
+  fetchPriority,
   compact = false,
   align = "left",
   className = "",
 }: {
   asset: ImageAsset;
   sizes: string;
+  /** Preload: only for one image that is on screen at the top of the page. */
   priority?: boolean;
+  /**
+   * "high" for an image that is one of a phone/desktop pair hidden with CSS: it stays lazy, so only
+   * the visible one downloads, but that one is fetched first. (Preloading would download both.)
+   */
+  fetchPriority?: "high";
   /** Smaller placeholder text for thumbnails and product cards. */
   compact?: boolean;
   /** Which side the placeholder's label and brief sit on, to stay clear of overlaid text. */
@@ -41,7 +48,8 @@ export function BrandImage({
         alt={asset.alt}
         fill
         sizes={sizes}
-        priority={priority}
+        preload={priority}
+        fetchPriority={fetchPriority}
         loader={loaderFor(asset.src)}
         className={`object-cover ${className}`}
         style={asset.position ? { objectPosition: asset.position } : undefined}

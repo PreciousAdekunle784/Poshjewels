@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { markImage } from "@/lib/media-loader";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -20,7 +21,7 @@ export function AdminShell({ nav, alerts, admin, quick, children }: { nav: NavIt
   const sidebar = (
     <nav aria-label="Admin" className="flex h-full flex-col bg-[#0b0a08] text-[#d8cfbf]">
       <Link href="/admin" className="flex items-center gap-3 border-b border-white/10 px-5 py-5">
-        <Image src="/brand/logo-mark.png" alt="" width={169} height={186} className="h-9 w-auto" />
+        <Image {...markImage("/brand/logo-mark.png")} alt="" width={169} height={186} className="h-9 w-auto" />
         <span>
           <span className="wordmark block text-[14px] text-gold">POSH JEWELS</span>
           <span className="mt-1 block text-[11px] uppercase tracking-[0.16em] text-[#8f8676]">Admin</span>

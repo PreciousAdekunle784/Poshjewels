@@ -44,7 +44,7 @@ export async function Hero() {
       {/* Phones and tablets */}
       <div className="lg:hidden">
         <div className="relative h-[min(62svh,600px)] min-h-[400px] overflow-hidden bg-deep sm:h-[min(70svh,660px)]">
-          <BrandImage asset={hero.mobileImage} sizes="100vw" priority className="hero-media" />
+          <BrandImage asset={hero.mobileImage} sizes="100vw" fetchPriority="high" className="hero-media" />
           {/* Legibility shade for the words on the photograph (black only). */}
           <span className="absolute inset-x-0 bottom-0 h-[78%] bg-gradient-to-t from-deep via-deep/55 to-transparent" aria-hidden />
           <div className="container-lux absolute inset-x-0 bottom-0 pb-5">
@@ -73,7 +73,7 @@ export async function Hero() {
       {/* Desktop */}
       <div className="hidden min-h-[min(calc(100svh-150px),760px)] grid-cols-2 lg:grid">
         <div className="relative overflow-hidden bg-deep">
-          <BrandImage asset={hero.image} sizes="50vw" priority className="hero-media" />
+          <BrandImage asset={hero.image} sizes="50vw" fetchPriority="high" className="hero-media" />
         </div>
         <div className="flex items-center bg-raised">
           <div className="w-full px-12 py-12 xl:px-16">
