@@ -23,6 +23,20 @@ export async function login(_prev: FormState, form: FormData): Promise<FormState
   if (problem === "short") return { error: "The admin password saved in Vercel is too short. Use at least 10 characters there, then redeploy." };
   if (!password) return { error: "Enter the admin password." };
 
+  try {
+    await checkAndSignIn(password, remember);
+  } catch (e) {
+    if (e instanceof SignInRefused) return { error: e.message };
+    console.error("Admin sign-in failed:", e);
+    return { error: "Signing in failed because the website couldn't use its database. Reload this page: it shows what's wrong and how to fix it." };
+  }
+  const next = String(form.get("next") ?? "");
+  redirect(next.startsWith("/admin/") && !next.startsWith("//") ? next : "/admin/dashboard");
+}
+
+class SignInRefused extends Error {}
+
+async function checkAndSignIn(password: string, remember: boolean) {
   const { ip } = await requestMeta();
   const since = new Date(Date.now() - WINDOW_MS);
   const failed = and(eq(schema.loginAttempts.success, false), gt(schema.loginAttempts.createdAt, since));
@@ -31,19 +45,17 @@ export async function login(_prev: FormState, form: FormData): Promise<FormState
     db.select({ n: count() }).from(schema.loginAttempts).where(failed),
   ]);
   if (byIp.n >= MAX_PER_IP || total.n >= MAX_TOTAL) {
-    return { error: "Too many wrong passwords. For your security, sign-in is paused for 15 minutes." };
+    throw new SignInRefused("Too many wrong passwords. For your security, sign-in is paused for 15 minutes.");
   }
 
   const ok = passwordMatches(password);
   await db.insert(schema.loginAttempts).values({ email: OWNER_EMAIL, ip, success: ok });
-  if (!ok) return { error: "That password isn't right. Check it and try again." };
+  if (!ok) throw new SignInRefused("That password isn't right. Check it and try again.");
 
   const owner = await ensureOwner();
   await createSession(owner.id, remember);
   await db.update(schema.admins).set({ lastLoginAt: new Date() }).where(eq(schema.admins.id, owner.id));
   await audit(owner.id, "auth.login", "Signed in");
-  const next = String(form.get("next") ?? "");
-  redirect(next.startsWith("/admin/") && !next.startsWith("//") ? next : "/admin/dashboard");
 }
 
 export async function logout() {

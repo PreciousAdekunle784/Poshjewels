@@ -77,17 +77,25 @@ export function poolConfig(url, max) {
 }
 
 /**
- * A plain-English explanation of a connection failure, for the build log and the admin.
- * Never includes the password.
+ * The innermost error (Drizzle wraps the driver's error as "Failed query: ...").
  * @param {unknown} err
- * @param {string} [url]
  */
-export function explain(err, url = databaseUrl()) {
-  // Drizzle wraps the driver's error ("Failed query: ..."); the useful part is the innermost cause.
+function rootError(err) {
   let root = err;
   for (let i = 0; i < 5 && root instanceof Error && root.cause; i++) root = root.cause;
+  return root;
+}
+
+/**
+ * Plain-English tips for a database failure. Contains no connection details, so it is safe to show
+ * on the admin sign-in page.
+ * @param {unknown} err
+ * @param {string} [url]
+ * @returns {string[]}
+ */
+export function explainTips(err, url = databaseUrl()) {
+  const root = rootError(err);
   const msg = root instanceof Error ? root.message : String(root);
-  if (msg.includes("\n  → ")) return msg; // already explained
   const code = /** @type {{ code?: string }} */ (root ?? {}).code ?? "";
   const tips = [];
   if (/^https?:\/\//i.test(url)) tips.push("DATABASE_URL is the Supabase project web address. It needs the database connection string instead: Supabase → Connect → Transaction pooler, which starts with postgresql://");
@@ -99,6 +107,22 @@ export function explain(err, url = databaseUrl()) {
   if (/ENETUNREACH|EHOSTUNREACH/i.test(msg + code)) tips.push("The direct database address isn't reachable from Vercel. Use the Transaction pooler connection string (port 6543) instead.");
   if (/timeout|ETIMEDOUT|ECONNREFUSED/i.test(msg + code)) tips.push("The database didn't answer. Use the Transaction pooler connection string (port 6543), and check the Supabase project isn't paused.");
   if (/certificate|SELF_SIGNED|UNABLE_TO_VERIFY|ERR_TLS/i.test(msg + code)) tips.push("The database's security certificate couldn't be verified. Check the connection string, or remove DATABASE_SSL=verify in Vercel and redeploy.");
+  if (code === "42P01" || /relation .* does not exist/i.test(msg)) tips.push("The database is empty: the store's tables haven't been created in it yet. Redeploy in Vercel (Deployments → ⋯ next to the latest one → Redeploy); each deploy creates the tables. Or paste supabase/setup.sql into Supabase → SQL Editor and click Run, then redeploy.");
+  if (/tenant or user not found|password authentication failed|ENOTFOUND|getaddrinfo/i.test(msg + code)) tips.push("Switched to a new Supabase project? The website only starts using a new DATABASE_URL after a redeploy in Vercel.");
+  return tips;
+}
+
+/**
+ * A plain-English explanation of a connection failure, for the build log and the admin.
+ * Never includes the password.
+ * @param {unknown} err
+ * @param {string} [url]
+ */
+export function explain(err, url = databaseUrl()) {
+  const root = rootError(err);
+  const msg = root instanceof Error ? root.message : String(root);
+  if (msg.includes("\n  → ")) return msg; // already explained
+  const tips = explainTips(err, url);
   const safe = msg.replace(/postgres(ql)?:\/\/[^\s"']+/gi, "[connection string]");
   return tips.length ? `${safe}\n  → ${tips.join("\n  → ")}` : safe;
 }
