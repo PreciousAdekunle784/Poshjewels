@@ -33,7 +33,7 @@ Everything below is built and tested end to end. Three parts depend on accounts 
 | Area | Status |
 | --- | --- |
 | Storefront | Catalogue, filters, search, product options, bag, wishlist, all content pages. Everything is read from the database. |
-| Checkout | Delivery address, delivery options from the admin's shipping zones, coupon codes and a server-calculated total. Stock is held for 30 minutes while the customer pays. |
+| Checkout | Home delivery (address plus an optional nearest bus stop) or collection from an admin-listed bus stop, delivery options from the admin's shipping zones, coupon codes and a server-calculated total. Stock is held for 30 minutes while the customer pays. |
 | **Payments** | **Needs `FLW_SECRET_KEY` and `FLW_SECRET_HASH`.** Until they are set, checkout says online payments aren't connected yet, and orders can't be placed. In local development, `PAYMENTS_SANDBOX=1` turns on a clearly labelled test page, which is ignored on a Vercel production deployment. |
 | **Order emails** | **Needs `RESEND_API_KEY` and `EMAIL_FROM`.** Without them, nothing is sent, and the admin shows each message as "not sent: email not set up". Delivery is never simulated. |
 | Photos | Uploaded in the admin and stored in the database. Photos straight from a phone are fine: large ones are shrunk in the browser before upload, turned the right way up, and saved as WebP (at most 2000px). The website serves each photo at the size the screen needs. |
@@ -123,6 +123,8 @@ Everything below is built and tested end to end. Three parts depend on accounts 
 - **Shipping:**
   - Zones by country, Nigerian state and city; the most specific zone applies.
   - Rates, free-delivery thresholds and delivery estimates.
+  - **Bus stop collection:** the admin lists popular bus stops (name, town, postcode, where to meet, collection times, charge, free-over amount). At checkout customers choose "Home delivery" or "Collect from a bus stop". Collection orders go New → Preparing → Ready for collection → Collected, and the customer is emailed when the order is ready and again when it has been collected.
+  - Home delivery has an optional "Nearest bus stop or landmark" field. It shows on the order, the invoice, the CSV export and the customer's order page.
 - **Website content:** announcement bar, hero, homepage sections, promise, Our story, FAQ and contact, each with draft and publish.
 - **Reviews:**
   - Customers can review only products from a paid order of theirs, through the link on their order page. Those reviews are marked "verified purchase".

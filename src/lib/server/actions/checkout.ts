@@ -12,8 +12,10 @@ import { orderForCustomer } from "@/lib/server/checkout";
 const quoteInput = z.object({
   lines: z.array(lineSchema).max(50),
   email: z.string().max(200).optional(),
+  method: z.enum(["delivery", "pickup"]).optional(),
   address: z.object({ country: z.string().max(2), state: z.string().max(80).optional(), city: z.string().max(80).optional() }).nullable().optional(),
   rateId: z.number().int().nullable().optional(),
+  pickupId: z.number().int().nullable().optional(),
   couponCode: z.string().max(40).nullable().optional(),
 });
 

@@ -89,7 +89,7 @@ export async function saveTemplate(_prev: SetState, form: FormData): Promise<Set
     revalidatePath("/admin/settings/notifications");
     if (form.get("intent") === "test") {
       if (!emailConfigured()) return { error: "Saved, but a test can't be sent: email isn't connected (RESEND_API_KEY, EMAIL_FROM)." };
-      const sample: Record<string, string> = { name: "Jane", email: admin.email, order_number: "PJ-TEST-0001", total: "£68", delivery_method: "Royal Mail Tracked 48", tracking: "Tracking: Royal Mail AB123456789GB", refund_amount: "£20", items: "• Sample item: 2 available", items_count: "1", reset_link: "https://example.com/reset", order_link: "https://example.com/order" };
+      const sample: Record<string, string> = { name: "Jane", email: admin.email, order_number: "PJ-TEST-0001", total: "£68", delivery_method: "Royal Mail Tracked 48", tracking: "Tracking: Royal Mail AB123456789GB", refund_amount: "£20", items: "• Sample item: 2 available", items_count: "1", reset_link: "https://example.com/reset", order_link: "https://example.com/order", collection_point: "Stratford Bus Station, London, E15 1AZ", collection_details: "Where to meet: Stop E, by the shelter\nCollection times: Saturdays 12–4pm" };
       const fill = (t: string) => t.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, k: string) => sample[k] ?? "");
       const r = await sendEmail({ to: admin.email, subject: `[Test] ${fill(subject)}`, html: renderEmail(fill(heading), fill(body)), template: `test:${key}` });
       return r.ok ? { ok: `Saved, and a test was sent to ${admin.email}.` } : { error: "Saved, but the test email failed. See the email log." };

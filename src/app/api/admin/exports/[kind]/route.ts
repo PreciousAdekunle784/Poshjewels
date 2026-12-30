@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { addressDetails } from "@/lib/address";
 import { desc, eq, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { authorize, AuthError } from "@/lib/auth/session";
@@ -29,8 +30,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ kind
       .orderBy(desc(schema.orders.createdAt))
       .limit(10000);
     body = csv([
-      ["Order", "Date", "Customer", "Email", "Phone", "Items", "Subtotal", "Discount", "Coupon", "Delivery fee", "Total", "Currency", "Payment status", "Payment reference", "Fulfilment", "Delivery method", "Address", "City", "State", "Postcode", "Country", "Tracking"],
-      ...rows.map(({ o, items, ref }) => [o.number, o.createdAt.toISOString(), o.name, o.email, o.phone, items, p(o.subtotal), p(o.discount), o.couponCode, p(o.deliveryFee), p(o.total), o.currency, o.paymentStatus, ref, o.fulfilmentStatus, o.deliveryMethod, [o.shippingAddress.line1, o.shippingAddress.line2].filter(Boolean).join(", "), o.shippingAddress.city, o.shippingAddress.state, o.shippingAddress.postcode, o.shippingAddress.country, o.trackingNumber]),
+      ["Order", "Date", "Customer", "Email", "Phone", "Items", "Subtotal", "Discount", "Coupon", "Delivery fee", "Total", "Currency", "Payment status", "Payment reference", "Fulfilment", "Delivery method", "Address", "City", "State", "Postcode", "Country", "Nearest bus stop / collection details", "Tracking"],
+      ...rows.map(({ o, items, ref }) => [o.number, o.createdAt.toISOString(), o.name, o.email, o.phone, items, p(o.subtotal), p(o.discount), o.couponCode, p(o.deliveryFee), p(o.total), o.currency, o.paymentStatus, ref, o.fulfilmentStatus, o.deliveryMethod, [o.shippingAddress.line1, o.shippingAddress.line2].filter(Boolean).join(", "), o.shippingAddress.city, o.shippingAddress.state, o.shippingAddress.postcode, o.shippingAddress.country, addressDetails(o.shippingAddress).map((d) => `${d.label}: ${d.value}`).join("; "), o.trackingNumber]),
     ]);
   } else if (kind === "customers") {
     const rows = await db

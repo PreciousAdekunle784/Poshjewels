@@ -18,6 +18,8 @@ export type TemplateKey =
   | "order_processing"
   | "order_shipped"
   | "order_delivered"
+  | "order_ready_collection"
+  | "order_collected"
   | "order_cancelled"
   | "order_refunded"
   | "admin_new_order"
@@ -51,7 +53,7 @@ export const DEFAULT_TEMPLATES: Record<TemplateKey, { label: string; audience: "
     audience: "customer",
     subject: "Your order {{order_number}} is being prepared",
     heading: "We're preparing your order",
-    body: "Hi {{name}}, your order {{order_number}} is being carefully prepared. We'll let you know as soon as it's on its way.",
+    body: "Hi {{name}}, your order {{order_number}} is being carefully prepared. We'll let you know as soon as it's on its way, or ready to collect.",
   },
   order_shipped: {
     label: "Order dispatched",
@@ -66,6 +68,20 @@ export const DEFAULT_TEMPLATES: Record<TemplateKey, { label: string; audience: "
     subject: "Your order {{order_number}} has been delivered",
     heading: "Your order has arrived",
     body: "Hi {{name}}, your order {{order_number}} has been delivered. We hope you love your pieces.\n\nWe'd be grateful for your feedback: it helps us keep improving.",
+  },
+  order_ready_collection: {
+    label: "Ready for collection (bus stop)",
+    audience: "customer",
+    subject: "Your order {{order_number}} is ready to collect",
+    heading: "Your order is ready to collect",
+    body: "Hi {{name}}, your order {{order_number}} is ready to collect from {{collection_point}}.\n\n{{collection_details}}\n\nPlease have your order number with you.",
+  },
+  order_collected: {
+    label: "Order collected (bus stop)",
+    audience: "customer",
+    subject: "Thank you for collecting order {{order_number}}",
+    heading: "Enjoy your pieces",
+    body: "Hi {{name}}, thank you for collecting your order {{order_number}}. We hope you love your pieces.\n\nWe'd be grateful for your feedback: it helps us keep improving.",
   },
   order_cancelled: {
     label: "Order cancelled",

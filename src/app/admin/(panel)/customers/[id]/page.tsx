@@ -5,8 +5,8 @@ import { desc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { requireAdmin } from "@/lib/auth/session";
 import { formatPence } from "@/lib/money";
-import { COUNTRIES } from "@/lib/geo";
-import { Badge, Card, FULFIL_LABEL, FULFIL_TONE, PageHeader, PAYMENT_LABEL, PAYMENT_TONE, Stat, fmtDate } from "@/components/admin/ui";
+import { addressDetails, addressLines, fulfilmentLabel, isCollection } from "@/lib/address";
+import { Badge, Card, FULFIL_TONE, PageHeader, PAYMENT_LABEL, PAYMENT_TONE, Stat, fmtDate } from "@/components/admin/ui";
 import { CustomerNoteForm, CustomerStatusForm } from "./customer-forms";
 
 export const metadata: Metadata = { title: "Customer" };
@@ -42,7 +42,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
           {orders.length === 0 ? <p className="p-5 text-[13.5px] text-neutral-500">No orders.</p> : (
             <div className="overflow-x-auto">
               <table className="adm-table"><thead><tr><th>Order</th><th>Date</th><th className="text-right">Total</th><th>Payment</th><th>Fulfilment</th></tr></thead>
-                <tbody>{orders.map((o) => <tr key={o.id}><td><Link href={`/admin/orders/${o.id}`} className="font-medium hover:underline">{o.number}</Link></td><td className="text-neutral-600">{fmtDate(o.createdAt, true)}</td><td className="text-right tabular-nums">{formatPence(o.total, o.currency)}</td><td><Badge tone={PAYMENT_TONE[o.paymentStatus]}>{PAYMENT_LABEL[o.paymentStatus]}</Badge></td><td><Badge tone={FULFIL_TONE[o.fulfilmentStatus]}>{FULFIL_LABEL[o.fulfilmentStatus]}</Badge></td></tr>)}</tbody>
+                <tbody>{orders.map((o) => <tr key={o.id}><td><Link href={`/admin/orders/${o.id}`} className="font-medium hover:underline">{o.number}</Link></td><td className="text-neutral-600">{fmtDate(o.createdAt, true)}</td><td className="text-right tabular-nums">{formatPence(o.total, o.currency)}</td><td><Badge tone={PAYMENT_TONE[o.paymentStatus]}>{PAYMENT_LABEL[o.paymentStatus]}</Badge></td><td><Badge tone={FULFIL_TONE[o.fulfilmentStatus]}>{fulfilmentLabel(o.fulfilmentStatus, isCollection(o.shippingAddress))}</Badge></td></tr>)}</tbody>
               </table>
             </div>
           )}
@@ -50,7 +50,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
         <div className="space-y-5">
           <Card title="Delivery addresses">
             <ul className="grid gap-3 text-[13.5px]">
-              {addresses.map((a, i) => <li key={i} className="leading-relaxed">{a.line1}{a.line2 ? `, ${a.line2}` : ""}<br />{[a.city, a.state, a.postcode].filter(Boolean).join(", ")}<br />{COUNTRIES[a.country] ?? a.country}</li>)}
+              {addresses.map((a, i) => <li key={i} className="leading-relaxed">{isCollection(a) && <span className="block text-[12px] font-semibold uppercase tracking-[0.05em] text-neutral-500">Bus stop collection</span>}{addressLines(a).map((l, j) => <span key={j} className="block">{l}</span>)}{addressDetails(a).filter((d) => d.label === "Nearest bus stop").map((d) => <span key={d.label} className="block text-neutral-600">{d.label}: {d.value}</span>)}</li>)}
               {!addresses.length && <li className="text-neutral-500">None yet.</li>}
             </ul>
           </Card>

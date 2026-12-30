@@ -15,6 +15,13 @@
       "when": 1796867208313,
       "tag": "0001_media",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798618808805,
+      "tag": "0002_bus_stops",
+      "breakpoints": true
     }
   ]
 }

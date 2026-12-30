@@ -6,6 +6,8 @@ import { sendTemplate, type OrderSummary, type TemplateKey } from "./email";
 import { getSetting } from "./settings";
 import { siteUrl } from "./request";
 import { formatPence } from "@/lib/money";
+import { addressDetails, isCollection } from "@/lib/address";
+import type { Address } from "@/db/schema";
 import { refund as flwRefund, type Verified } from "./payments/flutterwave";
 
 export const FULFILMENT_FLOW: Record<string, string[]> = {
@@ -16,6 +18,15 @@ export const FULFILMENT_FLOW: Record<string, string[]> = {
   delivered: [],
   cancelled: [],
 };
+/** Bus stop collection orders aren't dispatched: they become ready to collect, then collected. */
+export const COLLECTION_FLOW: Record<string, string[]> = {
+  new: ["processing", "ready", "cancelled"],
+  processing: ["ready", "cancelled"],
+  ready: ["delivered", "cancelled"],
+  delivered: [],
+  cancelled: [],
+};
+export const flowFor = (a: Address | null | undefined) => (isCollection(a) ? COLLECTION_FLOW : FULFILMENT_FLOW);
 const NEEDS_PAYMENT = new Set(["processing", "ready", "shipped", "delivered"]);
 const isPaid = (s: string) => s === "paid" || s === "partially_refunded";
 
@@ -40,6 +51,8 @@ async function emailContext(orderId: number) {
     order_number: order.number,
     total: formatPence(order.total, order.currency),
     delivery_method: order.deliveryMethod,
+    collection_point: isCollection(order.shippingAddress) ? [order.shippingAddress.line1, order.shippingAddress.city, order.shippingAddress.postcode].filter(Boolean).join(", ") : "",
+    collection_details: isCollection(order.shippingAddress) ? addressDetails(order.shippingAddress).map((d) => `${d.label}: ${d.value}`).join("\n") : "",
     tracking: order.trackingNumber ? `Tracking: ${order.carrier ? `${order.carrier} ` : ""}${order.trackingNumber}${order.trackingUrl ? ` (${order.trackingUrl})` : ""}` : "",
     order_link: summary.link!,
   };
@@ -155,7 +168,7 @@ export async function setFulfilment(orderId: number, next: string, adminId: numb
   const outcome = await db.transaction(async (tx) => {
     const [order] = await tx.select().from(schema.orders).where(eq(schema.orders.id, orderId)).for("update");
     if (!order) throw new Error("Order not found.");
-    if (!FULFILMENT_FLOW[order.fulfilmentStatus]?.includes(next)) throw new Error(`An order that is "${order.fulfilmentStatus}" can't move to "${next}".`);
+    if (!flowFor(order.shippingAddress)[order.fulfilmentStatus]?.includes(next)) throw new Error(`An order that is "${order.fulfilmentStatus}" can't move to "${next}".`);
     if (NEEDS_PAYMENT.has(next) && !isPaid(order.paymentStatus)) throw new Error("This order hasn't been paid. Only paid orders can be processed or dispatched.");
     const patch: Partial<typeof schema.orders.$inferInsert> = { fulfilmentStatus: next as typeof order.fulfilmentStatus, updatedAt: new Date() };
     if (next === "shipped") {
@@ -182,7 +195,9 @@ export async function setFulfilment(orderId: number, next: string, adminId: numb
     await tx.insert(schema.orderEvents).values({ orderId, type: `status_${next}`, message: `Status changed to ${next}.${tracking}${extra}${opts.note ? ` Note: ${opts.note}` : ""}`, adminId });
     return order;
   });
-  const emailFor: Record<string, TemplateKey> = { processing: "order_processing", shipped: "order_shipped", delivered: "order_delivered", cancelled: "order_cancelled" };
+  const emailFor: Record<string, TemplateKey> = isCollection(outcome.shippingAddress)
+    ? { processing: "order_processing", ready: "order_ready_collection", delivered: "order_collected", cancelled: "order_cancelled" }
+    : { processing: "order_processing", shipped: "order_shipped", delivered: "order_delivered", cancelled: "order_cancelled" };
   if (opts.notify !== false && emailFor[next]) await notifyCustomer(orderId, emailFor[next]);
   return outcome;
 }

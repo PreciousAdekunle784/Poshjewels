@@ -6,6 +6,7 @@ import { db, schema } from "@/db";
 import { requireAdmin } from "@/lib/auth/session";
 import { releaseExpired } from "@/lib/server/inventory";
 import { formatPence } from "@/lib/money";
+import { fulfilmentLabel, isCollection } from "@/lib/address";
 import { Badge, Card, EmptyState, FULFIL_LABEL, FULFIL_TONE, PageHeader, Pagination, PAYMENT_LABEL, PAYMENT_TONE, fmtDate } from "@/components/admin/ui";
 
 export const metadata: Metadata = { title: "Orders" };
@@ -66,7 +67,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                     <td className="max-w-[240px] truncate text-neutral-600" title={items}>{items}</td>
                     <td className="text-right tabular-nums">{formatPence(o.total, o.currency)}</td>
                     <td><Badge tone={PAYMENT_TONE[o.paymentStatus]}>{PAYMENT_LABEL[o.paymentStatus]}</Badge></td>
-                    <td><Badge tone={FULFIL_TONE[o.fulfilmentStatus]}>{FULFIL_LABEL[o.fulfilmentStatus]}</Badge></td>
+                    <td><Badge tone={FULFIL_TONE[o.fulfilmentStatus]}>{fulfilmentLabel(o.fulfilmentStatus, isCollection(o.shippingAddress))}</Badge></td>
                     <td className="text-neutral-600">{o.deliveryMethod}</td>
                   </tr>
                 ))}

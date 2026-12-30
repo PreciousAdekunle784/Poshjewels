@@ -5,7 +5,7 @@ import { db, schema } from "@/db";
 import { requireAdmin } from "@/lib/auth/session";
 import { getSetting } from "@/lib/server/settings";
 import { formatPence } from "@/lib/money";
-import { COUNTRIES } from "@/lib/geo";
+import { addressDetails, addressLines, isCollection } from "@/lib/address";
 import { PrintButton } from "./print-button";
 
 export const metadata: Metadata = { title: "Invoice" };
@@ -36,7 +36,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
         </div>
       </header>
       <section className="grid grid-cols-2 gap-6 py-5">
-        <div><p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500">Bill / ship to</p><p className="mt-1 leading-relaxed">{o.name}<br />{a.line1}{a.line2 ? <><br />{a.line2}</> : null}<br />{[a.city, a.state, a.postcode].filter(Boolean).join(", ")}<br />{COUNTRIES[a.country] ?? a.country}</p></div>
+        <div><p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500">{isCollection(a) ? "Customer · collecting from" : "Bill / ship to"}</p><p className="mt-1 leading-relaxed">{o.name}{addressLines(a).map((l, i) => <span key={i} className="block">{l}</span>)}</p>{addressDetails(a).map((d) => <p key={d.label} className="mt-1 text-neutral-600">{d.label}: {d.value}</p>)}</div>
         <div><p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500">Contact</p><p className="mt-1 leading-relaxed">{o.email}<br />{o.phone}</p><p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500">Delivery</p><p className="mt-1">{o.deliveryMethod}</p></div>
       </section>
       <table className="w-full border-collapse">

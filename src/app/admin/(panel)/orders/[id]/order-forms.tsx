@@ -3,10 +3,9 @@
 import { useActionState, useState } from "react";
 import { addNoteAction, manualPaymentAction, refundAction, updateStatusAction } from "@/lib/server/actions/orders";
 import { FormMessage, SubmitButton, ActionForm } from "@/components/admin/form-bits";
+import { fulfilmentLabel } from "@/lib/address";
 
-const LABEL: Record<string, string> = { processing: "Processing", ready: "Ready for dispatch", shipped: "Shipped", delivered: "Delivered", cancelled: "Cancelled" };
-
-export function StatusForm({ orderId, next, paid, refunded, carrier, tracking, trackingUrl }: { orderId: number; next: string[]; paid: boolean; refunded?: boolean; carrier: string; tracking: string; trackingUrl: string }) {
+export function StatusForm({ orderId, next, paid, refunded, carrier, tracking, trackingUrl, collection = false }: { orderId: number; next: string[]; paid: boolean; refunded?: boolean; carrier: string; tracking: string; trackingUrl: string; collection?: boolean }) {
   const [state, action] = useActionState(updateStatusAction, undefined);
   const [status, setStatus] = useState((paid ? next.find((n) => n !== "cancelled") : next.find((n) => n === "cancelled")) ?? next[0] ?? "");
   if (!next.length) return <p className="text-[13.5px] text-neutral-500">This order is complete; no further status changes.</p>;
@@ -19,7 +18,7 @@ export function StatusForm({ orderId, next, paid, refunded, carrier, tracking, t
         <select name="status" className="adm-input" value={status} onChange={(e) => setStatus(e.target.value)}>
           {next.map((n) => (
             <option key={n} value={n} disabled={!paid && n !== "cancelled"}>
-              {LABEL[n]}
+              {fulfilmentLabel(n, collection)}
               {!paid && n !== "cancelled" ? (refunded ? " (order refunded)" : " (needs payment)") : ""}
             </option>
           ))}
@@ -33,6 +32,7 @@ export function StatusForm({ orderId, next, paid, refunded, carrier, tracking, t
           <p className="adm-hint sm:col-span-2">Only mark as shipped once the parcel has actually been handed to the carrier.</p>
         </div>
       )}
+      {collection && status === "ready" && <p className="rounded-lg bg-[#fbf3d9] px-3 py-2 text-[12.5px] text-[#5c4a12]">The customer is emailed that their order is ready to collect, with the bus stop, where to meet and the collection times.</p>}
       {status === "cancelled" && <p className="rounded-lg bg-amber-50 px-3 py-2 text-[12.5px] text-amber-900">Cancelling releases or restocks the items (per your inventory settings). If the order was paid, issue a refund separately below.</p>}
       <label className="block"><span className="adm-label">Internal note (optional)</span><input name="note" className="adm-input" maxLength={500} /></label>
       <label className="flex items-center gap-2 text-[13.5px]"><input type="checkbox" name="notify" defaultChecked className="h-4 w-4 accent-[#16130f]" /> Email the customer about this update</label>

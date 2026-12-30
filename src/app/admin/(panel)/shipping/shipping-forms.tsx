@@ -2,7 +2,7 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { deleteRate, deleteZone, saveRate, saveZone } from "@/lib/server/actions/shipping";
+import { deletePickup, deleteRate, deleteZone, savePickup, saveRate, saveZone } from "@/lib/server/actions/shipping";
 import { FormMessage, SubmitButton, ActionForm } from "@/components/admin/form-bits";
 
 type Zone = { id: number; name: string; countries: string[]; states: string[]; cities: string[]; active: boolean; sortOrder: number };
@@ -72,6 +72,34 @@ export function RateForm({ rate, zoneId }: { rate?: Rate; zoneId: number }) {
         <SubmitButton>{rate ? "Save" : "Add option"}</SubmitButton>
       </div>
       <p className="adm-hint sm:col-span-6">Delivery times are shown to customers as an estimate; only enter times you can meet.</p>
+    </ActionForm>
+  );
+}
+
+type Pickup = { id: number; name: string; town: string; postcode: string; directions: string; times: string; price: number; freeOver: number | null; active: boolean; sortOrder: number };
+
+export function PickupForm({ pickup }: { pickup?: Pickup }) {
+  const [state, action] = useActionState(savePickup, undefined);
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  return (
+    <ActionForm action={action} state={state} className="grid gap-3 sm:grid-cols-6">
+      <div className="sm:col-span-6"><FormMessage state={state} /></div>
+      {pickup && <input type="hidden" name="id" value={pickup.id} />}
+      <label className="sm:col-span-3"><span className="adm-label">Bus stop</span><input name="name" defaultValue={pickup?.name} required className="adm-input" placeholder="e.g. Stratford Bus Station, Stop E" /></label>
+      <label className="sm:col-span-2"><span className="adm-label">Town or city</span><input name="town" defaultValue={pickup?.town} required className="adm-input" placeholder="e.g. London" /></label>
+      <label><span className="adm-label">Postcode</span><input name="postcode" defaultValue={pickup?.postcode} className="adm-input uppercase" placeholder="Optional" /></label>
+      <label className="sm:col-span-3"><span className="adm-label">Where to meet (optional)</span><input name="directions" defaultValue={pickup?.directions} maxLength={300} className="adm-input" placeholder="e.g. By the shelter facing the shopping centre" /></label>
+      <label className="sm:col-span-3"><span className="adm-label">Collection times (optional)</span><input name="times" defaultValue={pickup?.times} maxLength={200} className="adm-input" placeholder="e.g. Saturdays 12–4pm, by arrangement" /></label>
+      <label><span className="adm-label">Charge (£)</span><input name="price" defaultValue={pounds(pickup?.price ?? null)} inputMode="decimal" required className="adm-input" placeholder="0" /></label>
+      <label><span className="adm-label">Free over (£)</span><input name="freeOver" defaultValue={pounds(pickup?.freeOver ?? null)} inputMode="decimal" className="adm-input" placeholder="—" /></label>
+      <label><span className="adm-label">Order</span><input name="sortOrder" type="number" defaultValue={pickup?.sortOrder ?? 0} className="adm-input" /></label>
+      <label className="flex items-end gap-2 pb-2 text-[13.5px]"><input type="checkbox" name="active" defaultChecked={pickup?.active ?? true} className="h-4 w-4 accent-[#16130f]" /> Active</label>
+      <div className="flex items-end justify-end gap-2 sm:col-span-2">
+        {pickup && <button type="button" className="adm-btn adm-btn-danger" disabled={pending} onClick={() => window.confirm(`Delete the collection point “${pickup.name}”?`) && start(async () => { await deletePickup(pickup.id); router.refresh(); })}>Delete</button>}
+        <SubmitButton>{pickup ? "Save" : "Add collection point"}</SubmitButton>
+      </div>
+      <p className="adm-hint sm:col-span-6">Customers see the stop, where to meet and the times at checkout and in their &ldquo;ready to collect&rdquo; email. Only list stops and times you can keep.</p>
     </ActionForm>
   );
 }

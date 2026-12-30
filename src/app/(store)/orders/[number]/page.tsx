@@ -5,7 +5,7 @@ import { asc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { orderForCustomer } from "@/lib/server/checkout";
 import { formatPence } from "@/lib/money";
-import { COUNTRIES } from "@/lib/geo";
+import { addressDetails, addressLines, isCollection } from "@/lib/address";
 import { ClearBagWhenPaid, RecheckPayment } from "./client-bits";
 import { emailConfigured } from "@/lib/server/email";
 
@@ -18,6 +18,12 @@ const STEPS = [
   { key: "shipped", label: "On its way" },
   { key: "delivered", label: "Delivered" },
 ];
+const COLLECTION_STEPS = [
+  { key: "new", label: "Order received" },
+  { key: "processing", label: "Preparing" },
+  { key: "ready", label: "Ready to collect" },
+  { key: "delivered", label: "Collected" },
+];
 
 /** Customer order status. Reachable only with the secret link from the confirmation (number + token). */
 export default async function OrderPage({ params, searchParams }: { params: Promise<{ number: string }>; searchParams: Promise<{ t?: string; from?: string }> }) {
@@ -28,8 +34,10 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const items = await db.select().from(schema.orderItems).where(eq(schema.orderItems.orderId, order.id)).orderBy(asc(schema.orderItems.id));
   const money = (n: number) => formatPence(n, order.currency);
   const paid = order.paymentStatus === "paid" || order.paymentStatus === "partially_refunded";
-  const stepIndex = STEPS.findIndex((s) => s.key === order.fulfilmentStatus);
   const a = order.shippingAddress;
+  const collection = isCollection(a);
+  const steps = collection ? COLLECTION_STEPS : STEPS;
+  const stepIndex = steps.findIndex((s) => s.key === order.fulfilmentStatus);
 
   const headline =
     order.fulfilmentStatus === "cancelled"
@@ -56,8 +64,8 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
       )}
 
       {paid && order.fulfilmentStatus !== "cancelled" && (
-        <ol className="mt-10 grid grid-cols-5 gap-2" aria-label="Order progress">
-          {STEPS.map((s, i) => (
+        <ol className={`mt-10 grid gap-2 ${collection ? "grid-cols-4" : "grid-cols-5"}`} aria-label="Order progress">
+          {steps.map((s, i) => (
             <li key={s.key} className="text-center">
               <span className={`block h-1 rounded-full ${i <= stepIndex ? "bg-gold" : "bg-hairline"}`} />
               <span className={`mt-2 block text-[11.5px] sm:text-[13px] ${i <= stepIndex ? "text-ink" : "text-muted"}`}>{s.label}</span>
@@ -105,18 +113,22 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
         </section>
         <section className="lg:col-span-4 lg:col-start-9" aria-labelledby="deliver">
           <h2 id="deliver" className="eyebrow text-gold">
-            Delivering to
+            {collection ? "Collecting from" : "Delivering to"}
           </h2>
           <address className="mt-4 not-italic leading-relaxed text-ink/90">
-            {order.name}
-            <br />
-            {a.line1}
-            {a.line2 ? <><br />{a.line2}</> : null}
-            <br />
-            {[a.city, a.state, a.postcode].filter(Boolean).join(", ")}
-            <br />
-            {COUNTRIES[a.country] ?? a.country}
+            {collection ? <span className="block text-muted">Bus stop collection</span> : <span className="block">{order.name}</span>}
+            {addressLines(a).map((l, i) => (
+              <span key={i} className="block">
+                {l}
+              </span>
+            ))}
           </address>
+          {addressDetails(a).map((d) => (
+            <p key={d.label} className="mt-2 text-[13.5px] text-ink/90">
+              <span className="text-muted">{d.label}:</span> {d.value}
+            </p>
+          ))}
+          {collection && <p className="mt-3 text-[13.5px] text-muted">We&rsquo;ll email you when your order is ready to collect.</p>}
           {order.deliveryEstimate && <p className="mt-3 text-[13.5px] text-muted">Estimated delivery: {order.deliveryEstimate} after dispatch.</p>}
           <Link href="/contact" className="link-arrow mt-6">
             Questions? Contact us

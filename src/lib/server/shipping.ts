@@ -2,7 +2,19 @@ import "server-only";
 import { asc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 
-export type DeliveryOption = { id: number; name: string; description: string; fee: number; price: number; freeOver: number | null; estimate: string | null; zone: string };
+export type DeliveryOption = {
+  kind: "rate" | "pickup";
+  id: number;
+  name: string;
+  description: string;
+  fee: number;
+  price: number;
+  freeOver: number | null;
+  estimate: string | null;
+  zone: string;
+  /** Bus stop collection points only. */
+  pickup?: { town: string; postcode: string; directions: string; times: string };
+};
 
 const norm = (s?: string | null) => (s ?? "").trim().toLowerCase();
 
@@ -35,6 +47,7 @@ export async function deliveryOptions(address: { country: string; state?: string
   return rates
     .filter((r) => chosen.some((z) => z.id === r.zoneId))
     .map((r) => ({
+      kind: "rate" as const,
       id: r.id,
       name: r.name,
       description: r.description,
@@ -44,4 +57,27 @@ export async function deliveryOptions(address: { country: string; state?: string
       estimate: r.minDays !== null && r.maxDays !== null ? (r.minDays === r.maxDays ? `${r.minDays} working day${r.minDays === 1 ? "" : "s"}` : `${r.minDays}–${r.maxDays} working days`) : null,
       zone: chosen.find((z) => z.id === r.zoneId)!.name,
     }));
+}
+
+/** Active bus stop collection points, priced for this order (free over the stop's threshold). */
+export async function pickupOptions(orderValue: number): Promise<DeliveryOption[]> {
+  const points = await db.select().from(schema.pickupPoints).where(eq(schema.pickupPoints.active, true)).orderBy(asc(schema.pickupPoints.sortOrder), asc(schema.pickupPoints.town), asc(schema.pickupPoints.name));
+  return points.map((p) => ({
+    kind: "pickup" as const,
+    id: p.id,
+    name: p.name,
+    description: [p.town, p.postcode].filter(Boolean).join(", "),
+    price: p.price,
+    freeOver: p.freeOver,
+    fee: p.freeOver !== null && orderValue >= p.freeOver ? 0 : p.price,
+    estimate: null,
+    zone: "Bus stop collection",
+    pickup: { town: p.town, postcode: p.postcode, directions: p.directions, times: p.times },
+  }));
+}
+
+/** How many collection points customers can choose from (for the checkout page). */
+export async function pickupCount() {
+  const rows = await db.select({ id: schema.pickupPoints.id }).from(schema.pickupPoints).where(eq(schema.pickupPoints.active, true));
+  return rows.length;
 }

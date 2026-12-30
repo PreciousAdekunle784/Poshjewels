@@ -7,7 +7,7 @@ import { BrandImage } from "@/components/ui/brand-image";
 import { placeOrderAction, quoteAction } from "@/lib/server/actions/checkout";
 import { NIGERIAN_STATES } from "@/lib/geo";
 import { formatPence } from "@/lib/money";
-import type { Quote } from "@/lib/server/checkout";
+import type { DeliveryMethod, Quote } from "@/lib/server/checkout";
 
 type Country = { code: string; name: string };
 
@@ -15,10 +15,12 @@ type Country = { code: string; name: string };
  * Checkout. Every figure shown (prices, availability, delivery, discount, total) comes from the
  * server's quote; the order is priced again on the server when it is placed.
  */
-export function CheckoutForm({ countries, mode }: { countries: Country[]; mode: "flutterwave" | "sandbox" | "none" }) {
+export function CheckoutForm({ countries, mode, pickupCount = 0 }: { countries: Country[]; mode: "flutterwave" | "sandbox" | "none"; pickupCount?: number }) {
   const store = useStore();
-  const [f, setF] = useState({ email: "", name: "", phone: "", line1: "", line2: "", city: "", state: "", postcode: "", country: countries.find((c) => c.code === "GB")?.code ?? countries[0]?.code ?? "", note: "" });
+  const [f, setF] = useState({ email: "", name: "", phone: "", line1: "", line2: "", city: "", state: "", postcode: "", country: countries.find((c) => c.code === "GB")?.code ?? countries[0]?.code ?? "", busStop: "", note: "" });
+  const [method, setMethod] = useState<DeliveryMethod>(countries.length || !pickupCount ? "delivery" : "pickup");
   const [rateId, setRateId] = useState<number | null>(null);
+  const [pickupId, setPickupId] = useState<number | null>(null);
   const [couponInput, setCouponInput] = useState("");
   const [coupon, setCoupon] = useState("");
   const [q, setQ] = useState<Quote | null>(null);
@@ -39,17 +41,22 @@ export function CheckoutForm({ countries, mode }: { countries: Country[]; mode: 
     if (!store.ready) return;
     let live = true;
     startQuote(async () => {
-      const res = await quoteAction({ lines, email: debouncedEmail || undefined, address: f.country ? { country: f.country, state: f.state, city: f.city } : null, rateId, couponCode: coupon || null });
+      const res = await quoteAction({ lines, email: debouncedEmail || undefined, method, address: method === "delivery" && f.country ? { country: f.country, state: f.state, city: f.city } : null, rateId, pickupId, couponCode: coupon || null });
       if (live && res) {
         setQ(res);
-        if (res.selected && res.selected.id !== rateId) setRateId(res.selected.id);
-        if (rateId && !res.options.some((o) => o.id === rateId)) setRateId(null);
+        if (method === "delivery") {
+          if (res.selected && res.selected.id !== rateId) setRateId(res.selected.id);
+          if (rateId && !res.options.some((o) => o.id === rateId)) setRateId(null);
+        } else {
+          if (res.selected && res.selected.id !== pickupId) setPickupId(res.selected.id);
+          if (pickupId && !res.pickups.some((o) => o.id === pickupId)) setPickupId(null);
+        }
       }
     });
     return () => {
       live = false;
     };
-  }, [store.ready, lines, f.country, f.state, f.city, rateId, coupon, debouncedEmail]);
+  }, [store.ready, lines, method, f.country, f.state, f.city, rateId, pickupId, coupon, debouncedEmail]);
 
   if (!store.ready) return <div className="min-h-[50vh]" />;
   if (!store.bag.length) {
@@ -77,9 +84,10 @@ export function CheckoutForm({ countries, mode }: { countries: Country[]; mode: 
     e.preventDefault();
     setError(null);
     setProblems([]);
-    if (!rateId) return setError("Choose a delivery option.");
+    if (method === "delivery" && !rateId) return setError("Choose a delivery option.");
+    if (method === "pickup" && !pickupId) return setError("Choose the bus stop you'll collect from.");
     startPlacing(async () => {
-      const res = await placeOrderAction({ ...f, rateId, couponCode: coupon, lines });
+      const res = await placeOrderAction({ ...f, method, rateId: method === "delivery" ? rateId : null, pickupId: method === "pickup" ? pickupId : null, couponCode: coupon, lines });
       if (res.ok) {
         window.location.assign(res.redirect);
       } else {
@@ -91,7 +99,9 @@ export function CheckoutForm({ countries, mode }: { countries: Country[]; mode: 
 
   const money = (n: number) => formatPence(n, q?.currency ?? "GBP");
   const input = "field rounded-lg";
-  const disabled = mode === "none" || placing || !countries.length;
+  const disabled = mode === "none" || placing || (!countries.length && !pickupCount);
+  const chosen = method === "pickup" ? pickupId : rateId;
+  const card = (on: boolean) => `flex cursor-pointer items-start justify-between gap-4 rounded-xl border p-4 transition-colors ${on ? "border-gold bg-raised" : "border-hairline hover:border-ink/40"}`;
 
   return (
     <form onSubmit={submit} className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-12" noValidate>
@@ -111,16 +121,34 @@ export function CheckoutForm({ countries, mode }: { countries: Country[]; mode: 
               <input className={input} autoComplete="name" required value={f.name} onChange={set("name")} />
             </label>
             <label>
-              <span className="mb-1.5 block text-[13px] text-muted">Phone (for delivery)</span>
+              <span className="mb-1.5 block text-[13px] text-muted">Phone (for delivery or collection)</span>
               <input className={input} type="tel" autoComplete="tel" required value={f.phone} onChange={set("phone")} />
             </label>
           </div>
         </fieldset>
 
         <fieldset>
-          <legend className="eyebrow text-gold">2 · Delivery address</legend>
-          {countries.length === 0 ? (
-            <p className="mt-4 text-[14px] text-muted">Delivery isn&rsquo;t set up yet, so orders can&rsquo;t be placed.</p>
+          <legend className="eyebrow text-gold">2 · {method === "pickup" ? "How you'll receive it" : "Delivery address"}</legend>
+          {pickupCount > 0 && (
+            <div className="mt-4 grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="How you'll receive your order">
+              {([
+                ["delivery", "Home delivery", "To your door"],
+                ["pickup", "Collect from a bus stop", "From a popular bus stop near you"],
+              ] as const).map(([value, label, hint]) => (
+                <label key={value} className={card(method === value)}>
+                  <span className="flex gap-3">
+                    <input type="radio" name="method" className="mt-1 accent-gold" checked={method === value} onChange={() => (setMethod(value), setError(null))} />
+                    <span>
+                      <span className="block text-[15px]">{label}</span>
+                      <span className="block text-[13px] text-muted">{hint}</span>
+                    </span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          )}
+          {method === "pickup" ? null : countries.length === 0 ? (
+            <p className="mt-4 text-[14px] text-muted">{pickupCount ? "Home delivery isn't available yet. Choose bus stop collection above." : "Delivery isn't set up yet, so orders can't be placed."}</p>
           ) : (
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <label className="sm:col-span-2">
@@ -165,10 +193,44 @@ export function CheckoutForm({ countries, mode }: { countries: Country[]; mode: 
                 <span className="mb-1.5 block text-[13px] text-muted">{f.country === "GB" ? "Postcode" : "Postal code (optional)"}</span>
                 <input className={input} autoComplete="postal-code" required={f.country === "GB"} value={f.postcode} onChange={set("postcode")} />
               </label>
+              <label className="sm:col-span-2">
+                <span className="mb-1.5 block text-[13px] text-muted">Nearest bus stop or landmark (optional)</span>
+                <input className={input} maxLength={120} value={f.busStop} onChange={set("busStop")} placeholder="e.g. Stratford Bus Station, or opposite Tesco on High Street" />
+                <span className="mt-1.5 block text-[12.5px] text-muted">Helps our driver find you.</span>
+              </label>
             </div>
           )}
         </fieldset>
 
+        {method === "pickup" ? (
+          <fieldset>
+            <legend className="eyebrow text-gold">3 · Choose your bus stop</legend>
+            <div className="mt-4 grid gap-2">
+              {!q ? (
+                <p className="text-[14px] text-muted">Loading collection points…</p>
+              ) : q.pickups.length === 0 ? (
+                <p className="text-[14px] text-muted">Bus stop collection isn&rsquo;t available right now. Please choose home delivery.</p>
+              ) : (
+                q.pickups.map((o) => (
+                  <label key={o.id} className={card(pickupId === o.id)}>
+                    <span className="flex gap-3">
+                      <input type="radio" name="pickup" className="mt-1 accent-gold" checked={pickupId === o.id} onChange={() => setPickupId(o.id)} />
+                      <span>
+                        <span className="block text-[15px]">{o.name}</span>
+                        <span className="block text-[13px] text-muted">{o.description}</span>
+                        {o.pickup?.directions && <span className="mt-1 block text-[13px] text-ink/80">{o.pickup.directions}</span>}
+                        {o.pickup?.times && <span className="block text-[13px] text-ink/80">{o.pickup.times}</span>}
+                        {o.freeOver !== null && o.fee > 0 && <span className="block text-[13px] text-muted">Free over {money(o.freeOver)}</span>}
+                      </span>
+                    </span>
+                    <span className="price shrink-0 text-[15px]">{o.fee === 0 ? "Free" : money(o.fee)}</span>
+                  </label>
+                ))
+              )}
+              {q && q.pickups.length > 0 && <p className="text-[12.5px] text-muted">We&rsquo;ll email you when your order is ready to collect.</p>}
+            </div>
+          </fieldset>
+        ) : (
         <fieldset>
           <legend className="eyebrow text-gold">3 · Delivery option</legend>
           <div className="mt-4 grid gap-2">
@@ -195,10 +257,11 @@ export function CheckoutForm({ countries, mode }: { countries: Country[]; mode: 
             )}
           </div>
         </fieldset>
+        )}
 
         <fieldset>
           <legend className="eyebrow text-gold">4 · Note (optional)</legend>
-          <textarea className={`${input} mt-4 min-h-[88px]`} maxLength={500} value={f.note} onChange={set("note")} placeholder="Anything we should know about your order or delivery?" />
+          <textarea className={`${input} mt-4 min-h-[88px]`} maxLength={500} value={f.note} onChange={set("note")} placeholder={method === "pickup" ? "Anything we should know about your order or collection?" : "Anything we should know about your order or delivery?"} />
         </fieldset>
       </div>
 
@@ -263,7 +326,7 @@ export function CheckoutForm({ countries, mode }: { countries: Country[]; mode: 
               </div>
             )}
             <div className="flex justify-between">
-              <dt className="text-muted">Delivery</dt>
+              <dt className="text-muted">{method === "pickup" ? "Collection" : "Delivery"}</dt>
               <dd className="price">{q?.selected ? (q.deliveryFee === 0 ? "Free" : money(q.deliveryFee)) : "—"}</dd>
             </div>
             <div className="mt-2 flex justify-between border-t border-hairline pt-3 text-[18px]">
@@ -286,7 +349,7 @@ export function CheckoutForm({ countries, mode }: { countries: Country[]; mode: 
               )}
             </p>
           )}
-          <button type="submit" className="btn btn-dark mt-5 w-full" disabled={disabled || !q || q.lines.length === 0 || !rateId}>
+          <button type="submit" className="btn btn-dark mt-5 w-full" disabled={disabled || !q || q.lines.length === 0 || !chosen}>
             {placing ? "Securing your order…" : `Pay ${q ? money(q.total) : ""} securely`}
           </button>
           <p className="mt-3 text-[12px] leading-relaxed text-muted">

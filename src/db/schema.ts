@@ -217,7 +217,24 @@ export const stockMovements = pgTable(
 
 // ── Customers ─────────────────────────────────────────────────────────────────
 
-export type Address = { line1: string; line2?: string; city: string; state?: string; postcode?: string; country: string };
+/**
+ * A delivery address, or, when kind is "collection", a copy of the bus stop collection point taken
+ * when the order was placed (later edits to the stop don't change past orders).
+ */
+export type Address = {
+  line1: string;
+  line2?: string;
+  city: string;
+  state?: string;
+  postcode?: string;
+  country: string;
+  /** Home delivery: the popular bus stop or landmark nearest the address, to help the driver. */
+  busStop?: string;
+  kind?: "delivery" | "collection";
+  /** Collection: where exactly to meet, and when, in the store's own words. */
+  directions?: string;
+  times?: string;
+};
 
 export const customers = pgTable(
   "customers",
@@ -280,6 +297,29 @@ export const shippingRates = pgTable(
   (t) => [index("shipping_rates_zone_idx").on(t.zoneId), check("shipping_price_nonneg", sql`${t.price} >= 0`)],
 );
 
+/** Bus stops where customers can collect their order instead of home delivery (UK). */
+export const pickupPoints = pgTable(
+  "pickup_points",
+  {
+    id: serial("id").primaryKey(),
+    /** The bus stop, e.g. "Stratford Bus Station, Stop E". */
+    name: text("name").notNull(),
+    town: text("town").notNull(),
+    postcode: text("postcode").notNull().default(""),
+    /** Where exactly to meet, e.g. "By the shelter on Great Eastern Road". */
+    directions: text("directions").notNull().default(""),
+    /** When collections happen, e.g. "Saturdays 12–4pm, by arrangement". */
+    times: text("times").notNull().default(""),
+    price: integer("price").notNull().default(0),
+    /** Free when the order subtotal (after discount) reaches this amount, pence. */
+    freeOver: integer("free_over"),
+    active: boolean("active").notNull().default(true),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: createdAt(),
+  },
+  (t) => [check("pickup_price_nonneg", sql`${t.price} >= 0`)],
+);
+
 // ── Coupons ───────────────────────────────────────────────────────────────────
 
 export const discountType = pgEnum("discount_type", ["percent", "fixed"]);
@@ -324,6 +364,7 @@ export const orders = pgTable(
     phone: text("phone"),
     shippingAddress: jsonb("shipping_address").$type<Address>().notNull(),
     shippingRateId: integer("shipping_rate_id").references(() => shippingRates.id, { onDelete: "set null" }),
+    pickupPointId: integer("pickup_point_id").references(() => pickupPoints.id, { onDelete: "set null" }),
     deliveryMethod: text("delivery_method").notNull(),
     deliveryEstimate: text("delivery_estimate"),
     currency: text("currency").notNull(),

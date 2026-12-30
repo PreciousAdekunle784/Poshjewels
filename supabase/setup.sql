@@ -530,12 +530,33 @@ CREATE TABLE "media" (
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 
+-- 0002_bus_stops
+CREATE TABLE "pickup_points" (
+	"id" serial PRIMARY KEY NOT NULL,
+	"name" text NOT NULL,
+	"town" text NOT NULL,
+	"postcode" text DEFAULT '' NOT NULL,
+	"directions" text DEFAULT '' NOT NULL,
+	"times" text DEFAULT '' NOT NULL,
+	"price" integer DEFAULT 0 NOT NULL,
+	"free_over" integer,
+	"active" boolean DEFAULT true NOT NULL,
+	"sort_order" integer DEFAULT 0 NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "pickup_price_nonneg" CHECK ("pickup_points"."price" >= 0)
+);
+
+ALTER TABLE "orders" ADD COLUMN "pickup_point_id" integer;
+
+ALTER TABLE "orders" ADD CONSTRAINT "orders_pickup_point_id_pickup_points_id_fk" FOREIGN KEY ("pickup_point_id") REFERENCES "public"."pickup_points"("id") ON DELETE set null ON UPDATE no action;
+
 -- Record the steps above as done, so deploys don't repeat them.
 CREATE SCHEMA IF NOT EXISTS drizzle;
 CREATE TABLE IF NOT EXISTS drizzle.__drizzle_migrations (id SERIAL PRIMARY KEY, hash text NOT NULL, created_at bigint);
 INSERT INTO drizzle.__drizzle_migrations (hash, created_at) VALUES
   ('1bcab49784231fa8674526a2fe5391722509c3aefc4389baeb25934e03f7b41c', 1796733121658),
-  ('7120fe938cd16253ccbebbcef00e0572e5e81241d8eb741069a3d33c6a70e803', 1796867208313);
+  ('7120fe938cd16253ccbebbcef00e0572e5e81241d8eb741069a3d33c6a70e803', 1796867208313),
+  ('9c5cb06919b33d4a8c7e3451235096882e07b2967e31d5f31d4d94efc999a0d2', 1798618808805);
 
 -- Lock every table so Supabase's public API keys can't read store data (the website itself is unaffected).
 DO $$

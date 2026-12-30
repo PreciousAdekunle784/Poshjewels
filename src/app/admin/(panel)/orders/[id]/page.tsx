@@ -5,11 +5,11 @@ import { and, asc, count, desc, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { requireAdmin } from "@/lib/auth/session";
 import { can } from "@/lib/auth/permissions";
-import { FULFILMENT_FLOW } from "@/lib/server/orders";
+import { flowFor } from "@/lib/server/orders";
+import { addressDetails, addressLines, fulfilmentLabel, isCollection } from "@/lib/address";
 import { getSetting } from "@/lib/server/settings";
 import { formatPence } from "@/lib/money";
-import { COUNTRIES } from "@/lib/geo";
-import { Badge, Card, FULFIL_LABEL, FULFIL_TONE, Notice, PageHeader, PAYMENT_LABEL, PAYMENT_TONE, fmtDate } from "@/components/admin/ui";
+import { Badge, Card, FULFIL_TONE, Notice, PageHeader, PAYMENT_LABEL, PAYMENT_TONE, fmtDate } from "@/components/admin/ui";
 import { ManualPaymentForm, NoteForm, RefundForm, StatusForm } from "./order-forms";
 
 export const metadata: Metadata = { title: "Order" };
@@ -46,7 +46,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         description={
           <span className="flex flex-wrap items-center gap-2">
             <Badge tone={PAYMENT_TONE[o.paymentStatus]}>{PAYMENT_LABEL[o.paymentStatus]}</Badge>
-            <Badge tone={FULFIL_TONE[o.fulfilmentStatus]}>{FULFIL_LABEL[o.fulfilmentStatus]}</Badge>
+            <Badge tone={FULFIL_TONE[o.fulfilmentStatus]}>{fulfilmentLabel(o.fulfilmentStatus, isCollection(a))}</Badge>
             <span>Placed {fmtDate(o.createdAt, true)}</span>
           </span>
         }
@@ -138,7 +138,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
 
         <div className="space-y-5">
           <Card title="Fulfilment">
-            <StatusForm orderId={o.id} next={FULFILMENT_FLOW[o.fulfilmentStatus] ?? []} paid={paid} refunded={o.paymentStatus === "refunded"} carrier={o.carrier ?? ""} tracking={o.trackingNumber ?? ""} trackingUrl={o.trackingUrl ?? ""} />
+            <StatusForm orderId={o.id} collection={isCollection(a)} next={flowFor(a)[o.fulfilmentStatus] ?? []} paid={paid} refunded={o.paymentStatus === "refunded"} carrier={o.carrier ?? ""} tracking={o.trackingNumber ?? ""} trackingUrl={o.trackingUrl ?? ""} />
             {o.trackingNumber && <p className="mt-4 border-t border-adm-line pt-3 text-[13px]">Tracking: {o.carrier} {o.trackingUrl ? <a href={o.trackingUrl} target="_blank" rel="noopener noreferrer" className="text-gold-deep underline">{o.trackingNumber}</a> : o.trackingNumber}</p>}
           </Card>
 
@@ -147,10 +147,11 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             <p className="text-[13.5px]"><a href={`mailto:${o.email}`} className="text-gold-deep hover:underline">{o.email}</a></p>
             {o.phone && <p className="text-[13.5px]"><a href={`tel:${o.phone}`} className="hover:underline">{o.phone}</a></p>}
             <p className="mt-2 text-[12.5px] text-neutral-500">{customerOrders > 1 ? `Repeat customer · ${customerOrders} paid orders` : "First paid order"}</p>
-            <p className="mt-4 text-[12px] font-semibold uppercase tracking-[0.05em] text-neutral-500">Delivery address</p>
+            <p className="mt-4 text-[12px] font-semibold uppercase tracking-[0.05em] text-neutral-500">{isCollection(a) ? "Collecting from bus stop" : "Delivery address"}</p>
             <address className="mt-1 text-[13.5px] not-italic leading-relaxed">
-              {a.line1}{a.line2 ? <><br />{a.line2}</> : null}<br />{[a.city, a.state].filter(Boolean).join(", ")}{a.postcode ? <><br />{a.postcode}</> : null}<br />{COUNTRIES[a.country] ?? a.country}
+              {addressLines(a).map((l, i) => <span key={i} className="block">{l}</span>)}
             </address>
+            {addressDetails(a).map((d) => <p key={d.label} className="mt-1.5 text-[13px]"><span className="text-neutral-500">{d.label}:</span> {d.value}</p>)}
             <p className="mt-3 text-[13px]"><span className="text-neutral-500">Delivery:</span> {o.deliveryMethod}{o.deliveryEstimate ? ` (${o.deliveryEstimate})` : ""}</p>
             {o.customerNote && <p className="mt-3 rounded-lg bg-[#fbf3d9] px-3 py-2 text-[13px]"><span className="font-medium">Customer note:</span> {o.customerNote}</p>}
           </Card>
